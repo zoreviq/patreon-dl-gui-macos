@@ -213,17 +213,21 @@ export default class WebBrowserView extends WebContentsView {
           return;
         }
         e.preventDefault();
-        const msg = `Failed to load URL "${url}" with error: ${code}${description ? ` ${description.replaceAll("'", '"')}` : ""}`;
+        const msg = `Failed to load URL "${url}" with error: ${code}${description ? ` ${description}` : ""}`;
         await this.webContents.executeJavaScript(`
-        document.clear();
-        const msg = '${msg}';
-        if (document.body) {
-          document.body.innerHTML = '<div style="padding: 5px; font-size: large;">${msg}</div>';
-        }
-        else {
-          alert(msg);
-        }
-      `);
+          (() => {
+            const msg = ${JSON.stringify(msg)};
+            if (document.body) {
+              const div = document.createElement("div");
+              div.style.padding = "5px";
+              div.style.fontSize = "large";
+              div.textContent = msg;
+              document.body.replaceChildren(div);
+            } else {
+              alert(msg);
+            }
+          })();
+        `);
         this.#emitPageNavigatedEvent(url);
         await this.#emitEmptyPageInfoEvent();
       }

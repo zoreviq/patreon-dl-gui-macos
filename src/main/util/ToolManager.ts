@@ -174,7 +174,13 @@ async function fetchWithFallback(urls: string[]): Promise<Response> {
   let lastError: Error | null = null;
   for (const url of urls) {
     try {
+      if (!url.startsWith("https://")) {
+        throw new Error(`Refusing non-HTTPS download URL: ${url}`);
+      }
       const res = await fetch(url, { redirect: "follow" });
+      if (res.url && !res.url.startsWith("https://")) {
+        throw new Error(`Refusing non-HTTPS redirect target: ${res.url}`);
+      }
       if (res.ok && res.body) {
         return res;
       }

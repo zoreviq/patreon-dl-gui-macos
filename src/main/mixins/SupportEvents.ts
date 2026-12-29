@@ -13,6 +13,7 @@ import {
 } from "../util/ToolManager";
 import { getLanguage, saveLanguage } from "../../common/config/LanguageSettings";
 import { translate } from "../../common/i18n";
+import { openExternalURL } from "../../common/util/ExternalURL";
 import {
   getWebBrowseSettings,
   saveWebBrowserSettings
@@ -119,7 +120,7 @@ export function SupportEventSupportMixin<TBase extends MainProcessConstructor>(
         }),
 
         this.handle("openExternalBrowser", (url) => {
-          return shell.openExternal(url);
+          return openExternalURL(url);
         }),
 
         this.handle("configureYouTube", () => {

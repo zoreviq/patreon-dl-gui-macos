@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState, useMemo } from "react";
 import type { JSX } from "react";
 import { Button, Modal } from "react-bootstrap";
 import ReactDOMServer from "react-dom/server";
+import { encode } from "html-entities";
 import { useLanguage } from "../../../common/ui/contexts/LanguageProvider";
 
 const MAX_MESSAGES = 1000;
@@ -101,10 +102,10 @@ function DownloaderModal() {
       let content = "";
       switch (type) {
         case "string":
-          content = value as string;
+          content = encode(value as string);
           break;
         case "object":
-          content = JSON.stringify(value, null, 2);
+          content = encode(JSON.stringify(value, null, 2));
           break;
         case "element":
           content = ReactDOMServer.renderToString(value as JSX.Element);

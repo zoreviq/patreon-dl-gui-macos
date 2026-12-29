@@ -27,5 +27,10 @@ this project includes the following third-party software:
 All other dependencies are used under permissive licenses such as MIT, Apache-2.0,
 or ISC, and retain their respective license terms inside `node_modules`.
 
+Full texts of the GNU General Public License v3.0 and v2.0 are included at
+licenses/GPL-3.0.txt and licenses/GPL-2.0.txt. While this repository's source code
+is licensed under the MIT License, prebuilt binary distributions include the GPL
+components listed above and are distributed subject to those corresponding terms.
+
 For full attribution details (including on-demand external tools, Electron/Chromium,
 and icon attribution), see THIRD_PARTY_LICENSES.md.

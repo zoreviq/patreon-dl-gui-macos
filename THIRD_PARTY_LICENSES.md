@@ -17,10 +17,12 @@ This application is an **unofficial macOS adaptation** based on [patrickkfkan/pa
 
 Per `patreon-dl`'s `NOTICE` file, the following third-party components are included:
 
-- **LightGallery** (https://www.lightgalleryjs.com/) — Copyright © 2016–2025, GNU General Public License v3.0 (GPLv3)
-- **Fast-Copy** (https://github.com/planttheidea/fast-copy) — GNU General Public License v3.0 (GPLv3)
-- **argv-split** (https://github.com/75lb/argv-split) — GNU General Public License v2.0 (GPLv2)
+- **LightGallery** (https://www.lightgalleryjs.com/) — Copyright © 2016–2025, GNU General Public License v3.0 (GPLv3) ([`licenses/GPL-3.0.txt`](./licenses/GPL-3.0.txt))
+- **Fast-Copy** (https://github.com/planttheidea/fast-copy) — GNU General Public License v3.0 (GPLv3) ([`licenses/GPL-3.0.txt`](./licenses/GPL-3.0.txt))
+- **argv-split** (https://github.com/75lb/argv-split) — GNU General Public License v2.0 (GPLv2) ([`licenses/GPL-2.0.txt`](./licenses/GPL-2.0.txt))
 - **Bottleneck** (https://github.com/SGrondin/bottleneck) — BSD 2-Clause License
+
+While this repository's own source code is licensed under the MIT License (`LICENSE`), prebuilt binary distributions bundle the third-party components listed above and are therefore distributed subject to those corresponding license terms as well.
 
 All other npm dependencies retain their respective licenses inside `node_modules`.
 

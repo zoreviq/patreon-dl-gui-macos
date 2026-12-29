@@ -88,12 +88,15 @@ npm run make
 
 ## 开源协议与第三方致谢
 
-本项目以开源形式分发，请参阅随附的全部许可与声明文件：
+本仓库的**源代码**采用 **MIT 协议**。由于预编译的 `.dmg` / `.zip` 安装包打包了 `patreon-dl` 及其 `NOTICE` 中列出的 GPLv3 / GPLv2 第三方依赖，**预编译二进制安装包**的整体分发同时受对应开源协议条款约束。
+
+请参阅随附的全部许可与声明文件：
 
 - **[`LICENSE`](./LICENSE)**：MIT 协议 — 完整保留 `Copyright (c) 2025 Patrick Kan`（上游 `patrickkfkan/patreon-dl-gui`）及 `Copyright (c) 2026 zoreviq & Contributors`（macOS 适配部分）。
 - **[`NOTICE`](./NOTICE)**：汇总的第三方组件声明文件。
 - **[`THIRD_PARTY_LICENSES.md`](./THIRD_PARTY_LICENSES.md)**：上游仓库、内置依赖、Electron/Chromium、应用图标及按需下载外部工具的完整许可清单。
 - **[`licenses/patreon-dl-LICENSE`](./licenses/patreon-dl-LICENSE)** 与 **[`licenses/patreon-dl-NOTICE`](./licenses/patreon-dl-NOTICE)**：直接复制自 `patrickkfkan/patreon-dl` 的原始许可与声明文件。
+- **[`licenses/GPL-3.0.txt`](./licenses/GPL-3.0.txt)** 与 **[`licenses/GPL-2.0.txt`](./licenses/GPL-2.0.txt)**：`NOTICE` 中所涉第三方组件对应的 GNU GPLv3 / GPLv2 许可证全文。
 
 ### 重要第三方组件说明
 

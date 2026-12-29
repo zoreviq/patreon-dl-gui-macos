@@ -88,12 +88,15 @@ GitHub Actions automatically builds both `arm64` and `x64` packages whenever a `
 
 ## License & Third-Party Attributions
 
-This project is distributed as open source. Please review all included license and attribution files:
+This repository's **source code** is licensed under the **MIT License**. Because the prebuilt `.dmg` / `.zip` installers include third-party dependencies listed under GPLv3 and GPLv2 in `NOTICE` (via `patreon-dl`), **prebuilt binary distributions** are distributed subject to those corresponding open-source license terms alongside the MIT License.
+
+Please review all included license and attribution files:
 
 - **[`LICENSE`](./LICENSE)**: MIT License — preserves `Copyright (c) 2025 Patrick Kan` (upstream `patrickkfkan/patreon-dl-gui`) and `Copyright (c) 2026 zoreviq & Contributors` (macOS adaptation).
 - **[`NOTICE`](./NOTICE)**: Consolidated third-party attribution notice.
 - **[`THIRD_PARTY_LICENSES.md`](./THIRD_PARTY_LICENSES.md)**: Full breakdown of upstream repositories, bundled dependencies, Electron/Chromium, icon attribution, and on-demand external tools.
 - **[`licenses/patreon-dl-LICENSE`](./licenses/patreon-dl-LICENSE)** & **[`licenses/patreon-dl-NOTICE`](./licenses/patreon-dl-NOTICE)**: Exact license and notice files copied from `patrickkfkan/patreon-dl`.
+- **[`licenses/GPL-3.0.txt`](./licenses/GPL-3.0.txt)** & **[`licenses/GPL-2.0.txt`](./licenses/GPL-2.0.txt)**: Full texts of the GNU General Public License v3.0 and v2.0 for the third-party components referenced in `NOTICE`.
 
 ### Important Third-Party Notes
 

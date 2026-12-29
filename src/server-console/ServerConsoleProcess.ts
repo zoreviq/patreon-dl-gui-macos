@@ -6,7 +6,7 @@ import type { Server, ServerList, ServerListEntry } from "./types/Server";
 import ServerConsoleWindow from "./ServerConsoleWindow";
 import { getServers, saveServers } from "./config/Servers";
 import { WebServer } from "patreon-dl";
-import { app, dialog, Menu, shell } from "electron";
+import { app, dialog, Menu } from "electron";
 import type { SaveServerFormResult } from "./types/ServerConsoleInvocableMethods";
 import path from "path";
 import {
@@ -21,6 +21,7 @@ import {
 import { getErrorString } from "../common/util/Misc";
 import { getLanguage, saveLanguage } from "../common/config/LanguageSettings";
 import { translate } from "../common/i18n";
+import { openExternalURL } from "../common/util/ExternalURL";
 
 const processArgs = parseArgs(process.argv);
 
@@ -173,7 +174,7 @@ export default class ServerConsoleProcess extends ProcessBase<"serverConsole"> {
         openFSChooser(this.win, options)
       ),
       this.handle("openExternalBrowser", (url) => {
-        return shell.openExternal(url);
+        return openExternalURL(url);
       }),
       this.handle("getLanguage", () => {
         return getLanguage();
