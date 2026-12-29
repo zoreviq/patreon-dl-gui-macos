@@ -2,8 +2,10 @@ import type { FileConfig } from "../../types/FileConfig";
 import { useCallback, useEffect, useState } from "react";
 import { Button, Modal } from "react-bootstrap";
 import { showToast } from "../helpers/Toast";
+import { useLanguage } from "../../../common/ui/contexts/LanguageProvider";
 
 function PreviewModal() {
+  const { t } = useLanguage();
   const [fileConfig, setFileConfig] = useState<FileConfig | null>(null);
   const [show, setShow] = useState(false);
 
@@ -25,8 +27,8 @@ function PreviewModal() {
       return;
     }
     navigator.clipboard.writeText(fileConfig.contents);
-    showToast("success", "Config copied to clipboard");
-  }, [fileConfig]);
+    showToast("success", t("preview.configCopied"));
+  }, [fileConfig, t]);
 
   const hide = useCallback(() => {
     setShow(false);
@@ -67,7 +69,7 @@ function PreviewModal() {
               size="sm"
               variant="dark"
               className="rounded me-2"
-              title="Copy to clipboard"
+              title={t("preview.copy")}
               onClick={copyToClipboard}
             >
               <span

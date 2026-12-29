@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { Button, Form, Modal, Stack } from "react-bootstrap";
 import type { WebBrowserSettings } from "../../config/WebBrowserSettings";
+import { useLanguage } from "../../../common/ui/contexts/LanguageProvider";
 
 function WebBRowserSettingsModal() {
+  const { t } = useLanguage();
   const [settings, setSettings] = useState<WebBrowserSettings | null>(null);
   const [show, setShow] = useState(false);
 
@@ -69,17 +71,17 @@ function WebBRowserSettingsModal() {
         <Modal.Body className="d-flex pt-0 pb-4 align-items-center flex-column">
           <div className="w-100 mb-3">
             <div className="mb-2">
-              User Agent
+              {t("browserSettings.userAgent")}
               <span className="fst-italic">
                 {" "}
-                (leave blank unless you know what you&apos;re doing)
+                {t("browserSettings.userAgentNote")}
               </span>
               :
             </div>
             <Form.Control
               type="text"
               value={settings.userAgent}
-              placeholder="(Default)"
+              placeholder={t("browserSettings.defaultPlaceholder")}
               onChange={handleUserAgentChange}
             />
           </div>
@@ -87,11 +89,11 @@ function WebBRowserSettingsModal() {
             <Form.Check
               id="web-browser-settings-clear-session-data-checkbox"
               checked={settings.clearSessionDataOnExit}
-              label="Clear session data on exit"
+              label={t("browserSettings.clearOnExit")}
               onChange={toggleClearSessionData}
             />
             <Button href="#" onClick={clearSessionData}>
-              Clear now
+              {t("browserSettings.clearNow")}
             </Button>
           </Stack>
         </Modal.Body>
@@ -99,10 +101,10 @@ function WebBRowserSettingsModal() {
           <Stack direction="horizontal" className="w-100 justify-content-end">
             <div>
               <Button variant="secondary" onClick={hide}>
-                Cancel
+                {t("common.cancel")}
               </Button>
               <Button className="ms-2" onClick={handleApply}>
-                Apply
+                {t("common.apply")}
               </Button>
             </div>
           </Stack>

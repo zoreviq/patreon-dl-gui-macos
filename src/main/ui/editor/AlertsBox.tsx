@@ -1,9 +1,11 @@
 import { useEditor } from "../contexts/EditorContextProvider";
 import { Accordion } from "react-bootstrap";
 import { useCallback, useState } from "react";
+import { useLanguage } from "../../../common/ui/contexts/LanguageProvider";
 
 function AlertsBox() {
   const { activeEditor, setEditorProp } = useEditor();
+  const { t } = useLanguage();
   const [visible, setVisibility] = useState(true);
 
   if (!activeEditor) {
@@ -45,10 +47,10 @@ function AlertsBox() {
           <span className="material-symbols-outlined text-warning">
             warning
           </span>{" "}
-          There were issues loading this config.
+          {t("alerts.loadIssues")}
           <div className="d-flex flex-grow-1 justify-content-end pe-3">
             <a href="#" onClick={dismiss}>
-              Dismiss
+              {t("alerts.dismiss")}
             </a>
           </div>
         </Accordion.Header>

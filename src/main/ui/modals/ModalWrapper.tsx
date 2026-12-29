@@ -6,6 +6,7 @@ import HelpModal from "./HelpModal";
 import PreviewModal from "./PreviewModal";
 import YouTubeConfiguratorModal from "./YouTubeConfiguratorModal";
 import WebBRowserSettingsModal from "./WebBrowserSettingsModal";
+import ExternalToolsModal from "./ExternalToolsModal";
 
 function ModalWrapper() {
   return (
@@ -17,6 +18,7 @@ function ModalWrapper() {
       <PreviewModal />
       <YouTubeConfiguratorModal />
       <WebBRowserSettingsModal />
+      <ExternalToolsModal />
       <ToastContainer />
     </>
   );

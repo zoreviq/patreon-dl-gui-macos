@@ -8,6 +8,7 @@ import { useMemo } from "react";
 import _ from "lodash";
 import type { StopOnCondition } from "patreon-dl";
 import SelectRow from "./components/SelectRow";
+import { useLanguage } from "../../../common/ui/contexts/LanguageProvider";
 
 interface DownloadBoxState {
   target: UIConfig["downloader"]["target"];
@@ -36,61 +37,62 @@ function getDownloadBoxState(config: UIConfig): DownloadBoxState {
 
 function DownloadBox() {
   const { config } = useConfig();
+  const { t } = useLanguage();
   const state = getDownloadBoxState(config);
 
   return useMemo(() => {
     return (
       <Card className="bg-transparent border border-secondary">
-        <Card.Header>Download</Card.Header>
+        <Card.Header>{t("download.header")}</Card.Header>
         <Card.Body className="p-1">
           <Container fluid>
             <BrowserObtainableInputRow
               config={["downloader", "target"]}
-              label="Target"
+              label={t("download.target")}
               disableManualInput
-              helpTooltip="The target to download."
+              helpTooltip={t("download.targetTooltip")}
               helpHasMoreInfo
             />
             <TextInputRow
               type="dir"
               config={["output", "out.dir"]}
-              label="Destination"
-              helpTooltip="Path to directory where content is saved."
+              label={t("download.destination")}
+              helpTooltip={t("download.destinationTooltip")}
             />
             <BrowserObtainableInputRow
               config={["downloader", "cookie"]}
-              label="Cookie"
-              helpTooltip="The cookie to use in download requests."
+              label={t("download.cookie")}
+              helpTooltip={t("download.cookieTooltip")}
               helpHasMoreInfo
             />
             <CheckboxRow
               config={["downloader", "use.status.cache"]}
-              label="Use status cache"
-              helpTooltip="Use status cache to quickly skip previously downloaded items."
+              label={t("download.useStatusCache")}
+              helpTooltip={t("download.useStatusCacheTooltip")}
               helpHasMoreInfo
             />
             <SelectRow
               config={["downloader", "stop.on"]}
-              label="Stop condition"
+              label={t("download.stopCondition")}
               options={[
-                { label: "None (run till the end)", value: "never" },
+                { label: t("download.stopNever"), value: "never" },
                 {
-                  label: "Previously downloaded item encountered",
+                  label: t("download.stopPrev"),
                   value: "previouslyDownloaded"
                 },
                 {
-                  label: "Publish date of item out of specified range",
+                  label: t("download.stopDate"),
                   value: "publishDateOutOfRange"
                 }
               ]}
-              helpTooltip="When to stop the downloader."
+              helpTooltip={t("download.stopConditionTooltip")}
               helpHasMoreInfo
             />
           </Container>
         </Card.Body>
       </Card>
     );
-  }, [state]);
+  }, [state, t]);
 }
 
 export default DownloadBox;

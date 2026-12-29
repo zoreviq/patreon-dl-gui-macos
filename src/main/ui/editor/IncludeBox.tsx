@@ -19,6 +19,7 @@ import type { AccessibilityProps, HelpProps } from "../../../common/ui";
 import { createHelpIcon } from "./components/Common";
 import TextInputRow from "./components/TextInputRow";
 import HelpIcon from "./components/HelpIcon";
+import { useLanguage } from "../../../common/ui/contexts/LanguageProvider";
 
 interface IncludeBoxState {
   lockedContent: boolean;
@@ -118,6 +119,7 @@ type CreateCustomSelectRowArgs<P extends PropWithCustomType> = {
 
 function IncludeBox() {
   const { config, setConfigValue } = useConfig();
+  const { t } = useLanguage();
   const state = getIncludeBoxState(config);
 
   const createCustomSelectRow = useCallback(
@@ -316,104 +318,104 @@ function IncludeBox() {
         variant="underline"
         className="mb-2 py-1 px-3"
       >
-        <Tab className="pb-2" eventKey="include-general" title="General">
+        <Tab className="pb-2" eventKey="include-general" title={t("include.general")}>
           <Container fluid>
             <CheckboxRow
               config={["include", "locked.content"]}
-              label="Locked content"
-              helpTooltip="Process content even if it is unviewable by you."
+              label={t("include.lockedContent")}
+              helpTooltip={t("include.lockedContentTooltip")}
               ariaLabel="Include locked content"
             />
             <CheckboxRow
               config={["include", "campaign.info"]}
-              label="Campaign info"
-              helpTooltip="Save campaign info."
+              label={t("include.campaignInfo")}
+              helpTooltip={t("include.campaignInfoTooltip")}
               ariaLabel="Save campaign information"
             />
             <CheckboxRow
               config={["include", "content.info"]}
-              label="Content info"
-              helpTooltip="Save content info."
+              label={t("include.contentInfo")}
+              helpTooltip={t("include.contentInfoTooltip")}
               ariaLabel="Save content information"
             />
             {createCustomSelectRow({
               prop: "content.media",
-              label: "Content media",
+              label: t("include.contentMedia"),
               selectOptions: [
-                { value: "all", label: "All media", default: true },
-                { value: "custom", label: "Select type" },
-                { value: "none", label: "None" }
+                { value: "all", label: t("common.allMedia"), default: true },
+                { value: "custom", label: t("common.selectType") },
+                { value: "none", label: t("common.none") }
               ],
               customValues: [
-                { value: "image", label: "Image" },
-                { value: "video", label: "Video" },
-                { value: "audio", label: "Audio" },
-                { value: "attachment", label: "Attachment" },
-                { value: "file", label: "File" }
+                { value: "image", label: t("common.image") },
+                { value: "video", label: t("common.video") },
+                { value: "audio", label: t("common.audio") },
+                { value: "attachment", label: t("common.attachment") },
+                { value: "file", label: t("common.file") }
               ],
-              helpTooltip: "The type of content media to download.",
+              helpTooltip: t("include.contentMediaTooltip"),
               ariaLabel: "Type of content media to download"
             })}
             {createCustomSelectRow({
               prop: "preview.media",
-              label: "Preview media",
+              label: t("include.previewMedia"),
               selectOptions: [
-                { value: "all", label: "All media", default: true },
-                { value: "custom", label: "Select type" },
-                { value: "none", label: "None" }
+                { value: "all", label: t("common.allMedia"), default: true },
+                { value: "custom", label: t("common.selectType") },
+                { value: "none", label: t("common.none") }
               ],
               customValues: [
-                { value: "image", label: "Image" },
-                { value: "video", label: "Video" },
-                { value: "audio", label: "Audio" }
+                { value: "image", label: t("common.image") },
+                { value: "video", label: t("common.video") },
+                { value: "audio", label: t("common.audio") }
               ],
-              helpTooltip: "The type of preview media to download.",
+              helpTooltip: t("include.previewMediaTooltip"),
               ariaLabel: "Type of preview media to download"
             })}
             <CheckboxRow
               config={["include", "protected.media"]}
-              label="Protected media"
-              helpTooltip="Download protected media."
+              label={t("include.protectedMedia")}
+              helpTooltip={t("include.protectedMediaTooltip")}
               helpHasMoreInfo
               ariaLabel="Download protected media"
             />
             <CheckboxRow
               config={["include", "all.media.variants"]}
-              label="All media variants"
-              helpTooltip="Download all media variants."
+              label={t("include.allMediaVariants")}
+              helpTooltip={t("include.allMediaVariantsTooltip")}
               helpHasMoreInfo
               ariaLabel="Download all media variants"
             />
             <CheckboxRow
               config={["include", "media.thumbnails"]}
-              label="Media thumbnails"
-              helpTooltip="Download media thumbnails."
+              label={t("include.mediaThumbnails")}
+              helpTooltip={t("include.mediaThumbnailsTooltip")}
               ariaLabel="Download media thumbnails"
             />
             <Row className="py-1">
-              <Col xs={4}>Filter by filename:</Col>
+              <Col xs={4}>{t("include.filterByFilename")}:</Col>
               <Col>
                 <TextInputRow
                   as="inputGroup"
                   config={["include", "images.by.filename"]}
-                  label="Images"
-                  helpTooltip="Only include images with filenames matching the provided pattern. Leave blank to download all images."
+                  label={t("common.images")}
+                  helpTooltip={t("include.imagesFilterTooltip")}
                   helpHasMoreInfo
                   ariaLabel="Filter images by filename"
                 />
                 <TextInputRow
                   as="inputGroup"
                   config={["include", "audio.by.filename"]}
-                  label="Audio"
-                  helpTooltip="Only include audio items with filenames matching the provided pattern. Leave blank to download all audio files."
+                  label={t("common.audio")}
+                  helpTooltip={t("include.audioFilterTooltip")}
                   helpHasMoreInfo
                   ariaLabel="Filter audio items by filename"
                 />
                 <TextInputRow
                   as="inputGroup"
                   config={["include", "attachments.by.filename"]}
-                  label="Attachments"
-                  helpTooltip="Only include attachments with filenames matching the provided pattern. Leave blank to download all attachments."
+                  label={t("common.attachments")}
+                  helpTooltip={t("include.attachmentsFilterTooltip")}
                   helpHasMoreInfo
                   ariaLabel="Filter attachments by filename"
                 />
@@ -422,14 +424,14 @@ function IncludeBox() {
           </Container>
         </Tab>
 
-        <Tab className="pb-2" eventKey="include-posts" title="Posts">
+        <Tab className="pb-2" eventKey="include-posts" title={t("include.posts")}>
           <Container fluid>
             {createCustomSelectRow({
               prop: "posts.in.tier",
-              label: "In tier",
+              label: t("include.inTier"),
               selectOptions: [
-                { value: "any", label: "Any tier", default: true },
-                { value: "custom", label: "Select" }
+                { value: "any", label: t("common.anyTier"), default: true },
+                { value: "custom", label: t("common.select") }
               ],
               customValues: (Array.isArray(tiers) ?
                 tiers.map((tier) => ({
@@ -443,34 +445,32 @@ function IncludeBox() {
                     <span className="fs-4 material-symbols-outlined pe-1 text-warning">
                       warning
                     </span>{" "}
-                    No tier information available
+                    {t("include.noTierInfo")}
                   </div>
                 : undefined,
-              helpTooltip:
-                "Restrict posts downloaded by the tier(s) they belong to.",
+              helpTooltip: t("include.inTierTooltip"),
               ariaLabel: "Include posts by tier"
             })}
             {createCustomSelectRow({
               prop: "posts.with.media.type",
-              label: "Containing",
+              label: t("include.containing"),
               selectOptions: [
-                { value: "any", label: "Any media", default: true },
-                { value: "custom", label: "Select" },
-                { value: "none", label: "No media" }
+                { value: "any", label: t("common.anyMedia"), default: true },
+                { value: "custom", label: t("common.select") },
+                { value: "none", label: t("common.noMedia") }
               ],
               customValues: [
-                { value: "image", label: "Image" },
-                { value: "video", label: "Video" },
-                { value: "audio", label: "Audio" },
-                { value: "attachment", label: "Attachment" },
-                { value: "podcast", label: "Podcast" }
+                { value: "image", label: t("common.image") },
+                { value: "video", label: t("common.video") },
+                { value: "audio", label: t("common.audio") },
+                { value: "attachment", label: t("common.attachment") },
+                { value: "podcast", label: t("common.podcast") }
               ],
-              helpTooltip:
-                "Restrict posts downloaded by the type of media they contain.",
+              helpTooltip: t("include.containingTooltip"),
               ariaLabel: "Include posts containing media type"
             })}
             <Row className="py-1">
-              <Col xs={4}>Published:</Col>
+              <Col xs={4}>{t("include.published")}:</Col>
               <Col>
                 <div className="d-flex align-items-center">
                   <Form.Select
@@ -485,14 +485,14 @@ function IncludeBox() {
                     }
                     aria-label="Include posts by publish date"
                   >
-                    <option value="anytime">Any time</option>
-                    <option value="after">After</option>
-                    <option value="before">Before</option>
-                    <option value="between">Between</option>
+                    <option value="anytime">{t("common.anyTime")}</option>
+                    <option value="after">{t("common.after")}</option>
+                    <option value="before">{t("common.before")}</option>
+                    <option value="between">{t("common.between")}</option>
                   </Form.Select>
                   <HelpIcon
                     className="ms-2"
-                    tooltip="Restrict posts downloaded by publish date."
+                    tooltip={t("include.postsPublishedTooltip")}
                   />
                 </div>
                 <div
@@ -506,13 +506,13 @@ function IncludeBox() {
                   : <>
                       <InputGroup size="sm" className="mb-2">
                         <InputGroup.Text id="inputGroup-sizing-sm">
-                          From
+                          {t("common.from")}
                         </InputGroup.Text>
                         {postsPublishedAfterPicker}
                       </InputGroup>
                       <InputGroup size="sm" className="mb-2">
                         <InputGroup.Text id="inputGroup-sizing-sm">
-                          To
+                          {t("common.to")}
                         </InputGroup.Text>
                         {postsPublishedBeforePicker}
                       </InputGroup>
@@ -523,17 +523,17 @@ function IncludeBox() {
             </Row>
             <CheckboxRow
               config={["include", "comments"]}
-              label="Comments"
-              helpTooltip="Download comments"
+              label={t("include.comments")}
+              helpTooltip={t("include.commentsTooltip")}
               ariaLabel="Download comments"
             />
           </Container>
         </Tab>
 
-        <Tab className="pb-2" eventKey="include-products" title="Products">
+        <Tab className="pb-2" eventKey="include-products" title={t("include.products")}>
           <Container fluid>
             <Row className="py-1">
-              <Col xs={4}>Published:</Col>
+              <Col xs={4}>{t("include.published")}:</Col>
               <Col>
                 <div className="d-flex align-items-center">
                   <Form.Select
@@ -548,14 +548,14 @@ function IncludeBox() {
                     }
                     aria-label="Include products by publish date"
                   >
-                    <option value="anytime">Any time</option>
-                    <option value="after">After</option>
-                    <option value="before">Before</option>
-                    <option value="between">Between</option>
+                    <option value="anytime">{t("common.anyTime")}</option>
+                    <option value="after">{t("common.after")}</option>
+                    <option value="before">{t("common.before")}</option>
+                    <option value="between">{t("common.between")}</option>
                   </Form.Select>
                   <HelpIcon
                     className="ms-2"
-                    tooltip="Restrict products downloaded by publish date."
+                    tooltip={t("include.productsPublishedTooltip")}
                   />
                 </div>
                 <div
@@ -569,13 +569,13 @@ function IncludeBox() {
                   : <>
                       <InputGroup size="sm" className="mb-2">
                         <InputGroup.Text id="inputGroup-sizing-sm">
-                          From
+                          {t("common.from")}
                         </InputGroup.Text>
                         {productsPublishedAfterPicker}
                       </InputGroup>
                       <InputGroup size="sm" className="mb-2">
                         <InputGroup.Text id="inputGroup-sizing-sm">
-                          To
+                          {t("common.to")}
                         </InputGroup.Text>
                         {productsPublishedBeforePicker}
                       </InputGroup>
@@ -588,7 +588,7 @@ function IncludeBox() {
         </Tab>
       </Tabs>
     );
-  }, [state, setConfigValue, createCustomSelectRow]);
+  }, [state, setConfigValue, createCustomSelectRow, t]);
 }
 
 export default IncludeBox;

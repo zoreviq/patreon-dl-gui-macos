@@ -7,6 +7,7 @@ import _ from "lodash";
 import CheckboxRow from "./components/CheckboxRow";
 import SelectRow from "./components/SelectRow";
 import type { UnionToObjectTuple } from "../../../common/types/Utility";
+import { useLanguage } from "../../../common/ui/contexts/LanguageProvider";
 
 interface OtherBoxState {
   pathToFFmpeg: string;
@@ -17,19 +18,6 @@ interface OtherBoxState {
 }
 
 let oldState: OtherBoxState | null = null;
-
-const MAX_VIDEO_RESOLUTION_OPTIONS: UnionToObjectTuple<
-  MaxVideoResolution,
-  { label: string }
-> = [
-  { value: "none", label: "None - download best quality" },
-  { value: "360p", label: "360p" },
-  { value: "480p", label: "480p" },
-  { value: "720p", label: "720p" },
-  { value: "1080p", label: "1080p" },
-  { value: "1440p", label: "1440p" },
-  { value: "2160p", label: "2160p" }
-];
 
 function getOtherBoxState(config: UIConfig): OtherBoxState {
   const state: OtherBoxState = {
@@ -49,7 +37,24 @@ function getOtherBoxState(config: UIConfig): OtherBoxState {
 
 function OtherBox() {
   const { config } = useConfig();
+  const { t } = useLanguage();
   const state = getOtherBoxState(config);
+
+  const maxVideoResOptions: UnionToObjectTuple<
+    MaxVideoResolution,
+    { label: string }
+  > = useMemo(
+    () => [
+      { value: "none", label: t("other.bestQuality") },
+      { value: "360p", label: "360p" },
+      { value: "480p", label: "480p" },
+      { value: "720p", label: "720p" },
+      { value: "1080p", label: "1080p" },
+      { value: "1440p", label: "1440p" },
+      { value: "2160p", label: "2160p" }
+    ],
+    [t]
+  );
 
   return useMemo(() => {
     return (
@@ -57,37 +62,37 @@ function OtherBox() {
         <TextInputRow
           type="file"
           config={["downloader", "path.to.ffmpeg"]}
-          label="Path to FFmpeg"
-          helpTooltip="The path to FFmpeg executable."
+          label={t("other.pathToFFmpeg")}
+          helpTooltip={t("other.pathToFFmpegTooltip")}
           helpHasMoreInfo
         />
         <TextInputRow
           type="file"
           config={["downloader", "path.to.deno"]}
-          label="Path to Deno"
-          helpTooltip="The path to Deno executable."
+          label={t("other.pathToDeno")}
+          helpTooltip={t("other.pathToDenoTooltip")}
           helpHasMoreInfo
         />
         <SelectRow
           config={["downloader", "max.video.resolution"]}
-          label="Max video resolution"
-          options={MAX_VIDEO_RESOLUTION_OPTIONS}
-          helpTooltip="Maximum video resolution."
+          label={t("other.maxVideoRes")}
+          options={maxVideoResOptions}
+          helpTooltip={t("other.maxVideoResTooltip")}
           helpHasMoreInfo
         />
         <CheckboxRow
           config={["downloader", "no.prompt"]}
-          label="No prompt"
-          helpTooltip="Begin download without prompting for confirmation."
+          label={t("other.noPrompt")}
+          helpTooltip={t("other.noPromptTooltip")}
         />
         <CheckboxRow
           config={["downloader", "dry.run"]}
-          label="Dry run"
-          helpTooltip="Download without writing files to disk (except logs, if any)."
+          label={t("other.dryRun")}
+          helpTooltip={t("other.dryRunTooltip")}
         />
       </Container>
     );
-  }, [state]);
+  }, [state, t, maxVideoResOptions]);
 }
 
 export default OtherBox;

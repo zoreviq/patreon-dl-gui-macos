@@ -6,7 +6,7 @@ import type { Server, ServerList, ServerListEntry } from "./types/Server";
 import ServerConsoleWindow from "./ServerConsoleWindow";
 import { getServers, saveServers } from "./config/Servers";
 import { WebServer } from "patreon-dl";
-import { dialog, Menu, shell } from "electron";
+import { app, dialog, Menu, shell } from "electron";
 import type { SaveServerFormResult } from "./types/ServerConsoleInvocableMethods";
 import path from "path";
 import {
@@ -19,6 +19,8 @@ import {
   getStoppableServerListEntryIds
 } from "./util/Server";
 import { getErrorString } from "../common/util/Misc";
+import { getLanguage, saveLanguage } from "../common/config/LanguageSettings";
+import { translate } from "../common/i18n";
 
 const processArgs = parseArgs(process.argv);
 
@@ -58,6 +60,73 @@ export default class ServerConsoleProcess extends ProcessBase<"serverConsole"> {
   }
 
   protected setAppMenu() {
+    const lang = getLanguage();
+    const t = (key: Parameters<typeof translate>[1], params?: Record<string, string | number>) =>
+      translate(lang, key, params);
+    const switchLanguage = (next: "en" | "zh-CN") => {
+      const saved = saveLanguage(next);
+      this.setAppMenu();
+      this.emitRendererEvent(this.win, "languageChanged", saved);
+    };
+    if (process.platform === "darwin") {
+      Menu.setApplicationMenu(
+        Menu.buildFromTemplate([
+          {
+            label: app.name,
+            submenu: [
+              { role: "hide" },
+              { role: "hideOthers" },
+              { role: "unhide" },
+              { type: "separator" },
+              {
+                label: t("menu.quitApp", { appName: app.name }),
+                accelerator: "Command+Q",
+                click: () => this.end()
+              }
+            ]
+          },
+          {
+            label: t("menu.edit"),
+            submenu: [
+              { role: "undo" },
+              { role: "redo" },
+              { type: "separator" },
+              { role: "cut" },
+              { role: "copy" },
+              { role: "paste" },
+              { role: "selectAll" }
+            ]
+          },
+          {
+            label: t("menu.language"),
+            submenu: [
+              {
+                type: "radio",
+                label: "简体中文",
+                checked: lang === "zh-CN",
+                click: () => switchLanguage("zh-CN")
+              },
+              {
+                type: "radio",
+                label: "English",
+                checked: lang === "en",
+                click: () => switchLanguage("en")
+              }
+            ]
+          },
+          {
+            label: t("menu.window"),
+            submenu: [
+              { role: "minimize" },
+              { role: "zoom" },
+              { type: "separator" },
+              { role: "close" }
+            ]
+          }
+        ])
+      );
+      return;
+    }
     Menu.setApplicationMenu(null);
   }
 
@@ -105,6 +174,15 @@ export default class ServerConsoleProcess extends ProcessBase<"serverConsole"> {
       ),
       this.handle("openExternalBrowser", (url) => {
         return shell.openExternal(url);
+      }),
+      this.handle("getLanguage", () => {
+        return getLanguage();
+      }),
+      this.handle("setLanguage", (language) => {
+        const saved = saveLanguage(language);
+        this.setAppMenu();
+        this.emitRendererEvent(this.win, "languageChanged", saved);
+        return saved;
       })
     );
 
@@ -300,14 +378,20 @@ export default class ServerConsoleProcess extends ProcessBase<"serverConsole"> {
       return;
     }
     if (this.#promptDelete) {
+      const lang = getLanguage();
       const result = await dialog.showMessageBox(this.win, {
         type: "warning",
-        title: "Delete server",
-        message: `Are you sure you want to delete the server "${entry.server.name}"?`,
-        buttons: ["Cancel", "Delete"],
+        title: translate(lang, "dialog.deleteServerTitle"),
+        message: translate(lang, "dialog.deleteServerMessage", {
+          name: entry.server.name
+        }),
+        buttons: [
+          translate(lang, "common.cancel"),
+          translate(lang, "common.delete")
+        ],
         cancelId: 0,
         defaultId: 1,
-        checkboxLabel: "Don't ask me again",
+        checkboxLabel: translate(lang, "dialog.dontAskAgain"),
         checkboxChecked: false
       });
       if (result.response === 0) {

@@ -2,7 +2,7 @@
   "name": "patreon-dl-gui",
   "productName": "patreon-dl-gui",
   "version": "2.10.0",
-  "description": "GUI for patreon-dl",
+  "description": "Unofficial macOS GUI adaptation for patreon-dl (based on patrickkfkan/patreon-dl-gui)",
   "type": "module",
   "main": ".vite/build/index.js",
   "scripts": {
@@ -15,15 +15,16 @@
     "lint:fix": "npx eslint ./src --fix",
     "prettify": "prettier --write ./src"
   },
-  "author": "Patrick Kan",
+  "author": "Patrick Kan (upstream); zoreviq (macOS adaptation)",
   "repository": {
     "type": "git",
-    "url": "https://github.com/patrickkfkan/patreon-dl-gui.git"
+    "url": "https://github.com/zoreviq/patreon-dl-gui-macos.git"
   },
   "license": "MIT",
   "devDependencies": {
     "@electron-forge/cli": "^7.8.3",
     "@electron-forge/maker-deb": "^7.8.1",
+    "@electron-forge/maker-dmg": "^7.11.2",
     "@electron-forge/maker-rpm": "^7.8.1",
     "@electron-forge/maker-squirrel": "^7.8.1",
     "@electron-forge/maker-wix": "^7.8.1",
@@ -88,6 +89,9 @@
     "remark-gfm": "^4.0.1",
     "shescape": "^2.1.2",
     "yargs-parser": "^21.1.1"
+  },
+  "optionalDependencies": {
+    "appdmg": "^0.6.6"
   },
   "overrides": {
     "@electron-forge/maker-rpm": {

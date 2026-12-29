@@ -24,6 +24,8 @@ import { getWebBrowseSettings } from "./config/WebBrowserSettings";
 import { ensureAppDataPath } from "../common/util/FS";
 import { DEFAULT_MAIN_WINDOW_PROPS } from "./Constants";
 import { loadDefaultConfig } from "./config/DefaultConfig";
+import { getLanguage } from "../common/config/LanguageSettings";
+import { translate } from "../common/i18n";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type MainProcessConstructor = new (...args: any[]) => MainProcessBase;
@@ -172,14 +174,18 @@ class MainProcessBase extends ProcessBase<"main"> {
     e?.preventDefault();
     const confirmed = await new Promise<boolean>((resolve) => {
       (async () => {
+        const lang = getLanguage();
         if (this.downloader) {
           if (this.downloader.status === "running") {
             const confirmAbort =
               (
                 await dialog.showMessageBox(this.win, {
-                  title: "Abort download?",
-                  message: `"Download is in progress. Abort download?`,
-                  buttons: ["Cancel", "Abort"],
+                  title: translate(lang, "dialog.abortDownloadTitle"),
+                  message: translate(lang, "dialog.abortDownloadMessage"),
+                  buttons: [
+                    translate(lang, "common.cancel"),
+                    translate(lang, "common.abort")
+                  ],
                   cancelId: 0,
                   defaultId: 1
                 })
@@ -198,14 +204,21 @@ class MainProcessBase extends ProcessBase<"main"> {
         }
         const message =
           this.modifiedEditors.length === 1 ?
-            `"${this.modifiedEditors[0].name}" has been modified. Discard changes?`
-          : `${this.modifiedEditors.length} files have been modified. Discard changes?`;
+            translate(lang, "dialog.discardOneFile", {
+              name: this.modifiedEditors[0].name
+            })
+          : translate(lang, "dialog.discardMultipleFiles", {
+              count: this.modifiedEditors.length
+            });
         const confirmDiscard =
           (
             await dialog.showMessageBox(this.win, {
-              title: "Dischard unsaved changes?",
+              title: translate(lang, "dialog.discardChangesTitle"),
               message,
-              buttons: ["Cancel", "Discard"],
+              buttons: [
+                translate(lang, "common.cancel"),
+                translate(lang, "dialog.discard")
+              ],
               cancelId: 0,
               defaultId: 1
             })

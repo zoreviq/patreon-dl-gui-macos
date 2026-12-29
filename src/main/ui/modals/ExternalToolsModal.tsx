@@ -1,0 +1,216 @@
+import { useCallback, useEffect, useState } from "react";
+import { Badge, Button, ListGroup, Modal, ProgressBar, Spinner } from "react-bootstrap";
+import type { ToolDownloadProgress, ToolName, ToolStatus } from "../../util/ToolManager";
+import { showToast } from "../helpers/Toast";
+import { useLanguage } from "../../../common/ui/contexts/LanguageProvider";
+
+function ExternalToolsModal() {
+  const { t } = useLanguage();
+  const [statuses, setStatuses] = useState<ToolStatus[] | null>(null);
+  const [show, setShow] = useState(false);
+  const [busyTool, setBusyTool] = useState<ToolName | null>(null);
+  const [progress, setProgress] = useState<ToolDownloadProgress | null>(null);
+
+  useEffect(() => {
+    const removeListenerCallbacks = [
+      window.mainAPI.on("externalToolsModalOpen", (initialStatuses) => {
+        setStatuses(initialStatuses);
+        setProgress(null);
+        setBusyTool(null);
+        setShow(true);
+      }),
+      window.mainAPI.on("externalToolDownloadProgress", (info) => {
+        setProgress(info);
+      })
+    ];
+
+    return () => {
+      removeListenerCallbacks.forEach((cb) => cb());
+    };
+  }, []);
+
+  const hide = useCallback(() => {
+    if (busyTool) {
+      return;
+    }
+    setShow(false);
+  }, [busyTool]);
+
+  const end = useCallback(() => {
+    window.mainAPI.emitMainEvent("externalToolsModalClose");
+  }, []);
+
+  const refresh = useCallback(async () => {
+    const latest = await window.mainAPI.invoke("getExternalToolStatuses");
+    setStatuses(latest);
+  }, []);
+
+  const handleDownload = useCallback(
+    async (name: ToolName) => {
+      setBusyTool(name);
+      setProgress({
+        name,
+        stage: "downloading",
+        percent: 0,
+        message: t("tools.startingDownload", { name })
+      });
+      try {
+        const updated = await window.mainAPI.invoke("downloadExternalTool", name);
+        setStatuses((prev) =>
+          prev ? prev.map((item) => (item.name === name ? updated : item)) : [updated]
+        );
+        showToast("success", t("tools.installedToast", { name }));
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        showToast("error", t("tools.installFailed", { name, message }));
+      } finally {
+        setBusyTool(null);
+      }
+    },
+    [t]
+  );
+
+  const handleRemove = useCallback(async (name: ToolName) => {
+    setBusyTool(name);
+    try {
+      const updated = await window.mainAPI.invoke("removeExternalTool", name);
+      setStatuses((prev) =>
+        prev ? prev.map((item) => (item.name === name ? updated : item)) : [updated]
+      );
+      showToast("success", t("tools.removedToast", { name }));
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      showToast("error", t("tools.removeFailed", { name, message }));
+    } finally {
+      setBusyTool(null);
+    }
+  }, [t]);
+
+  if (!statuses) {
+    return null;
+  }
+
+  const toolDescriptions: Record<ToolName, { title: string; description: string }> = {
+    ffmpeg: {
+      title: "FFmpeg",
+      description: t("tools.ffmpegDesc")
+    },
+    "yt-dlp": {
+      title: "yt-dlp",
+      description: t("tools.ytdlpDesc")
+    },
+    deno: {
+      title: t("tools.denoTitle"),
+      description: t("tools.denoDesc")
+    }
+  };
+
+  return (
+    <Modal
+      show={show}
+      onHide={hide}
+      onExited={end}
+      backdrop="static"
+      size="lg"
+      centered
+    >
+      <Modal.Header closeButton={!busyTool}>
+        <Modal.Title>{t("tools.title")}</Modal.Title>
+      </Modal.Header>
+      <Modal.Body className="bg-dark">
+        <div className="text-secondary small mb-3">
+          {t("tools.intro")}
+        </div>
+        <ListGroup>
+          {statuses.map((tool) => {
+            const meta = toolDescriptions[tool.name];
+            const isBusy = busyTool === tool.name;
+            const toolProgress = progress?.name === tool.name ? progress : null;
+            return (
+              <ListGroup.Item
+                key={tool.name}
+                className="d-flex flex-column gap-2 py-3"
+              >
+                <div className="d-flex justify-content-between align-items-start gap-3">
+                  <div>
+                    <div className="d-flex align-items-center gap-2">
+                      <strong>{meta.title}</strong>
+                      {tool.installed ? (
+                        <Badge bg="success">
+                          {tool.source === "managed"
+                            ? t("tools.installedApp")
+                            : t("tools.installedSystem")}
+                        </Badge>
+                      ) : (
+                        <Badge bg="secondary">{t("tools.notInstalled")}</Badge>
+                      )}
+                    </div>
+                    <div className="small text-secondary mt-1">{meta.description}</div>
+                    {tool.path ? (
+                      <div className="small text-info mt-1 text-break">
+                        {tool.path}
+                        {tool.version ? ` — ${tool.version}` : ""}
+                      </div>
+                    ) : null}
+                  </div>
+                  <div className="d-flex gap-2 flex-shrink-0">
+                    {!tool.installed || tool.source === "managed" ? (
+                      <Button
+                        size="sm"
+                        disabled={!!busyTool}
+                        onClick={() => handleDownload(tool.name)}
+                      >
+                        {isBusy ? (
+                          <>
+                            <Spinner size="sm" className="me-1" />
+                            {t("tools.working")}
+                          </>
+                        ) : tool.installed ? (
+                          t("tools.update")
+                        ) : (
+                          t("tools.install")
+                        )}
+                      </Button>
+                    ) : null}
+                    {tool.source === "managed" ? (
+                      <Button
+                        size="sm"
+                        variant="outline-danger"
+                        disabled={!!busyTool}
+                        onClick={() => handleRemove(tool.name)}
+                      >
+                        {t("tools.remove")}
+                      </Button>
+                    ) : null}
+                  </div>
+                </div>
+                {isBusy && toolProgress ? (
+                  <div>
+                    <div className="small mb-1">{toolProgress.message}</div>
+                    <ProgressBar
+                      animated
+                      now={toolProgress.percent ?? 100}
+                      label={
+                        toolProgress.percent !== null ? `${toolProgress.percent}%` : undefined
+                      }
+                    />
+                  </div>
+                ) : null}
+              </ListGroup.Item>
+            );
+          })}
+        </ListGroup>
+      </Modal.Body>
+      <Modal.Footer>
+        <Button variant="outline-secondary" disabled={!!busyTool} onClick={refresh}>
+          {t("tools.recheck")}
+        </Button>
+        <Button variant="secondary" disabled={!!busyTool} onClick={hide}>
+          {t("common.close")}
+        </Button>
+      </Modal.Footer>
+    </Modal>
+  );
+}
+
+export default ExternalToolsModal;

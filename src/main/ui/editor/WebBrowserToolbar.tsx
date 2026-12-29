@@ -4,6 +4,7 @@ import type { KeyboardEvent } from "react";
 import { useEffect, useRef, useState } from "react";
 import ToolbarButton from "../../../common/ui/components/ToolbarButton";
 import type { WebBrowserPageNavigatedInfo } from "../../types/MainEvents";
+import { useLanguage } from "../../../common/ui/contexts/LanguageProvider";
 
 function WebBrowserToolbar() {
   const urlInputRef = useRef<HTMLInputElement>(null);
@@ -13,6 +14,7 @@ function WebBrowserToolbar() {
   const [editedURL, setEditedURL] = useState("");
   const { gotoURL, gotoHome, goBack, goForward, reload, editSettings } =
     useCommands().webBrowser;
+  const { t } = useLanguage();
 
   useEffect(() => {
     const removeListenerCallbacks = [
@@ -49,7 +51,7 @@ function WebBrowserToolbar() {
           icon="arrow_back_ios"
           iconClassName="fs-6"
           className="nav ms-2"
-          tooltip="Go back one page"
+          tooltip={t("browser.back")}
           onClick={goBack}
         />
         <ToolbarButton
@@ -57,21 +59,21 @@ function WebBrowserToolbar() {
           icon="arrow_forward_ios"
           iconClassName="fs-6"
           className="nav"
-          tooltip="Go foward one page"
+          tooltip={t("browser.forward")}
           onClick={goForward}
         />
         <ToolbarButton
           icon="refresh"
           iconClassName="fs-5"
           className="nav"
-          tooltip="Reload page"
+          tooltip={t("browser.reload")}
           onClick={reload}
         />
         <ToolbarButton
           icon="home"
           iconClassName="fs-5"
           className="nav"
-          tooltip="Go to Patreon homepage"
+          tooltip={t("browser.home")}
           onClick={gotoHome}
         />
         <InputGroup className="flex-fill">
@@ -100,7 +102,7 @@ function WebBrowserToolbar() {
           icon="settings"
           iconClassName="fs-5"
           className="nav ms-1"
-          tooltip="Settings"
+          tooltip={t("browser.settings")}
           onClick={editSettings}
         />
       </Stack>

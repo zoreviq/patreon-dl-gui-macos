@@ -1,8 +1,18 @@
 import { app, dialog, shell } from "electron";
+import path from "path";
+import fs from "fs";
+import { spawn } from "child_process";
 import type { MainProcessConstructor } from "../MainProcess";
 import { getHelpContents } from "../util/Help";
-import { APP_URL } from "../../common/Constants";
+import { APP_URL, UPSTREAM_APP_URL } from "../../common/Constants";
 import YouTubeConfigurator from "../util/YouTubeConfigurator";
+import {
+  downloadTool,
+  getToolStatuses,
+  removeManagedTool
+} from "../util/ToolManager";
+import { getLanguage, saveLanguage } from "../../common/config/LanguageSettings";
+import { translate } from "../../common/i18n";
 import {
   getWebBrowseSettings,
   saveWebBrowserSettings
@@ -36,7 +46,10 @@ export function SupportEventSupportMixin<TBase extends MainProcessConstructor>(
             userAgent: this.resolvedUserAgent
           });
           if (result.hasError) {
-            dialog.showErrorBox("Error", getErrorString(result.error));
+            dialog.showErrorBox(
+              translate(getLanguage(), "common.error"),
+              getErrorString(result.error)
+            );
             return { success: false };
           }
           return { success: true };
@@ -47,7 +60,10 @@ export function SupportEventSupportMixin<TBase extends MainProcessConstructor>(
             resetDefaultConfig();
           }
           catch (error: unknown) {
-            dialog.showErrorBox("Error", getErrorString(error));
+            dialog.showErrorBox(
+              translate(getLanguage(), "common.error"),
+              getErrorString(error)
+            );
             return { success: false };
           }
           return { success: true };
@@ -72,7 +88,10 @@ export function SupportEventSupportMixin<TBase extends MainProcessConstructor>(
                 contents
               });
             } catch (error: unknown) {
-              dialog.showErrorBox("Error", getErrorString(error));
+              dialog.showErrorBox(
+                translate(getLanguage(), "common.error"),
+                getErrorString(error)
+              );
               this.win.hideModalView();
               resolve();
             }
@@ -93,7 +112,8 @@ export function SupportEventSupportMixin<TBase extends MainProcessConstructor>(
             this.emitRendererEvent(this.win.modalView, "aboutInfo", {
               appName: app.getName(),
               appVersion: app.getVersion(),
-              appURL: APP_URL
+              appURL: APP_URL,
+              upstreamURL: UPSTREAM_APP_URL
             });
           });
         }),
@@ -187,19 +207,26 @@ export function SupportEventSupportMixin<TBase extends MainProcessConstructor>(
               this.win.setUserAgent(newUserAgent);
             }
           } catch (error: unknown) {
+            const lang = getLanguage();
             await dialog.showMessageBox(this.win, {
-              title: "Error",
-              message: `An error occurred while saving settings: ${getErrorString(error)}`,
-              buttons: ["OK"]
+              title: translate(lang, "common.error"),
+              message: translate(lang, "dialog.saveSettingsError", {
+                error: getErrorString(error)
+              }),
+              buttons: [translate(lang, "common.ok")]
             });
           }
         }),
 
         this.handle("clearSessionData", async () => {
+          const lang = getLanguage();
           const dialogOpts = {
-            title: "Confirm",
-            message: `This will clear all cookies and cached data from browser sessions. Confirm?`,
-            buttons: ["Cancel", "Proceed"],
+            title: translate(lang, "dialog.confirm"),
+            message: translate(lang, "dialog.clearSessionMessage"),
+            buttons: [
+              translate(lang, "common.cancel"),
+              translate(lang, "common.proceed")
+            ],
             cancelId: 0,
             defaultId: 1
           };
@@ -210,9 +237,102 @@ export function SupportEventSupportMixin<TBase extends MainProcessConstructor>(
           await this.win.clearSessionData(true);
           await dialog.showMessageBox(this.win, {
             title: "",
-            message: "Session data have been cleared",
-            buttons: ["OK"]
+            message: translate(lang, "dialog.clearSessionDone"),
+            buttons: [translate(lang, "common.ok")]
           });
+        }),
+
+        this.handle("manageExternalTools", () => {
+          return new Promise<void>((resolve) => {
+            (async () => {
+              this.on(
+                "externalToolsModalClose",
+                () => {
+                  this.win.hideModalView();
+                  resolve();
+                },
+                { once: true }
+              );
+              this.win.showModalView();
+              const statuses = await getToolStatuses();
+              this.emitRendererEvent(
+                this.win.modalView,
+                "externalToolsModalOpen",
+                statuses
+              );
+            })();
+          });
+        }),
+
+        this.handle("getExternalToolStatuses", async () => {
+          return getToolStatuses();
+        }),
+
+        this.handle("downloadExternalTool", async (name) => {
+          return downloadTool(name, (progress) => {
+            this.emitRendererEvent(
+              this.win.modalView,
+              "externalToolDownloadProgress",
+              progress
+            );
+          });
+        }),
+
+        this.handle("removeExternalTool", async (name) => {
+          return removeManagedTool(name);
+        }),
+
+        this.handle("openServerConsole", () => {
+          const args = app.isPackaged ?
+              ["--server-console"]
+            : [app.getAppPath(), "--server-console"];
+          try {
+            const child = spawn(process.execPath, args, {
+              detached: true,
+              stdio: "ignore"
+            });
+            child.unref();
+          } catch (error: unknown) {
+            const lang = getLanguage();
+            dialog.showErrorBox(
+              translate(lang, "common.error"),
+              translate(lang, "dialog.launchServerConsoleError", {
+                error: getErrorString(error)
+              })
+            );
+          }
+        }),
+
+        this.handle("openThirdPartyLicenses", async () => {
+          const candidatePaths = [
+            path.join(process.resourcesPath, "THIRD_PARTY_LICENSES.md"),
+            path.join(app.getAppPath(), "THIRD_PARTY_LICENSES.md")
+          ];
+          const target = candidatePaths.find((p) => fs.existsSync(p));
+          if (!target) {
+            const lang = getLanguage();
+            dialog.showErrorBox(
+              translate(lang, "common.error"),
+              translate(lang, "dialog.licensesNotFound")
+            );
+            return;
+          }
+          const err = await shell.openPath(target);
+          if (err) {
+            dialog.showErrorBox(translate(getLanguage(), "common.error"), err);
+          }
+        }),
+
+        this.handle("getLanguage", () => {
+          return getLanguage();
+        }),
+
+        this.handle("setLanguage", (language) => {
+          const saved = saveLanguage(language);
+          this.setAppMenu();
+          this.emitRendererEvent(this.win.editorView, "languageChanged", saved);
+          this.emitRendererEvent(this.win.modalView, "languageChanged", saved);
+          return saved;
         })
       ];
     }

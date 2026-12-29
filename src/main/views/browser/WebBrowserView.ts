@@ -158,44 +158,42 @@ export default class WebBrowserView extends WebContentsView {
         await this.#loadURL(url);
         return;
       }
-      this.#emitPageNavigatedEvent(url);
-      this.#analyzePageAbortController = new AbortController();
-      try {
-        const cookie = await this.#getCookie();
-        console.debug(`WebBrowserView: run PatreonPageAnalyzer on "${url}"`);
-        const analysis = await this.#analyzePage(
-          this.#analyzePageAbortController.signal,
-          cookie
-        );
-        console.debug(
-          `WebBrowserView: got the following from page:`,
-          JSON.stringify(
-            {
-              "url (normalized)": analysis?.normalizedURL || null,
-              target: analysis?.target?.description || "None identified",
-              cookie:
-                cookie ?
-                  cookie.substring(0, Math.min(cookie.length, 20)) + "..."
-                : "None found",
-              tiers:
-                analysis?.tiers ?
-                  analysis.tiers.map((tier) => tier.title).join(", ")
-                : "None found"
-            },
-            null,
-            2
-          )
-        );
-        this.#emitPageInfoEvent(analysis, cookie);
-      } catch (error: unknown) {
-        if (error instanceof Error && error.name === "AbortError") {
-          return;
-        }
-        console.error(`Failed to obtain boostrap data from "${url}":`, error);
-      } finally {
-        this.#lastLoadedURL = normalizedNavigatedURL;
-        this.#analyzePageAbortController = null;
+      await this.#analyzePageAndEmit(url);
+    });
+    this.webContents.on("did-finish-load", async () => {
+      const url = this.webContents.getURL();
+      if (!url || url.startsWith("about:") || this.#isCloudflareChallengePage(url)) {
+        return;
       }
+      if (!url.startsWith(PATREON_URL)) {
+        if (this.#analyzePageAbortController) {
+          this.#analyzePageAbortController.abort();
+        }
+        const abortController = new AbortController();
+        this.#analyzePageAbortController = abortController;
+        this.#emitPageNavigatedEvent(url);
+        try {
+          if (!(await this.#isPatreonPage(abortController.signal))) {
+            this.#lastLoadedURL = null;
+            await this.#emitEmptyPageInfoEvent();
+            return;
+          }
+          console.debug(
+            `WebBrowserView: custom domain Patreon page detected: ${url}`
+          );
+        } catch (error: unknown) {
+          if (error instanceof Error && error.name === "AbortError") {
+            return;
+          }
+          console.error(`Failed to check if "${url}" is a Patreon page:`, error);
+          return;
+        } finally {
+          if (this.#analyzePageAbortController === abortController) {
+            this.#analyzePageAbortController = null;
+          }
+        }
+      }
+      await this.#analyzePageAndEmit(url);
     });
     this.webContents.on("did-create-window", async (win, details) => {
       if (details.url.startsWith(PATREON_URL)) {
@@ -230,6 +228,56 @@ export default class WebBrowserView extends WebContentsView {
         await this.#emitEmptyPageInfoEvent();
       }
     );
+  }
+
+  async #analyzePageAndEmit(url: string) {
+    if (this.#analyzePageAbortController) {
+      this.#analyzePageAbortController.abort();
+    }
+    const abortController = new AbortController();
+    this.#analyzePageAbortController = abortController;
+    const normalizedNavigatedURL = this.#normalizeNavigatedURL(url);
+    this.#emitPageNavigatedEvent(url);
+    try {
+      const cookie = await this.#getCookie();
+      const currentURL = this.webContents.getURL() || url;
+      console.debug(`WebBrowserView: run PatreonPageAnalyzer on "${currentURL}"`);
+      const analysis = await this.#analyzePage(
+        abortController.signal,
+        cookie,
+        currentURL
+      );
+      console.debug(
+        `WebBrowserView: got the following from page:`,
+        JSON.stringify(
+          {
+            "url (normalized)": analysis?.normalizedURL || null,
+            target: analysis?.target?.description || "None identified",
+            cookie:
+              cookie ?
+                cookie.substring(0, Math.min(cookie.length, 20)) + "..."
+              : "None found",
+            tiers:
+              analysis?.tiers ?
+                analysis.tiers.map((tier) => tier.title).join(", ")
+              : "None found"
+          },
+          null,
+          2
+        )
+      );
+      this.#emitPageInfoEvent(analysis, cookie);
+    } catch (error: unknown) {
+      if (error instanceof Error && error.name === "AbortError") {
+        return;
+      }
+      console.error(`Failed to obtain boostrap data from "${url}":`, error);
+    } finally {
+      this.#lastLoadedURL = normalizedNavigatedURL;
+      if (this.#analyzePageAbortController === abortController) {
+        this.#analyzePageAbortController = null;
+      }
+    }
   }
 
   async #emitEmptyPageInfoEvent() {
@@ -426,34 +474,84 @@ export default class WebBrowserView extends WebContentsView {
     });
   }
 
-  #analyzePage(signal: AbortSignal, cookie: string) {
+  #analyzePage(signal: AbortSignal, cookie: string, pageURL: string) {
     return new Promise<PatreonPageAnalysis & { status: "complete" }>(
       (resolve, reject) => {
         let lastObtainedHTML = "";
+        let unchangedCount = 0;
+        let attempts = 0;
+        const maxUnchanged = 5;
+        const maxAttempts = 15;
+
+        const __resolveFallback = () => {
+          const currentURL = this.webContents.getURL() || pageURL;
+          const fallback = PatreonPageAnalyzer.analyzeURL(currentURL);
+          resolve({
+            status: "complete",
+            normalizedURL: fallback?.normalizedURL || null,
+            target: fallback?.target || null,
+            tiers: null,
+            campaignId: null
+          });
+        };
+
         const __setTimer = () =>
           setTimeout(async () => {
-            const html = await this.webContents.executeJavaScript(
-              "document.body.innerHTML"
-            );
             if (signal.aborted) {
               const err = Error("Aborted");
               err.name = "AbortError";
               reject(err);
               return;
             }
-            if (lastObtainedHTML !== html) {
-              const an = await PatreonPageAnalyzer.analyze(html, signal, {
-                proxy: this.#proxy,
-                userAgent: WebBrowserView.#userAgent,
-                cookie
-              });
-              if (an.status === "complete") {
-                resolve(an);
-                return;
-              }
-              lastObtainedHTML = html;
-              __setTimer();
+            attempts++;
+            let html = "";
+            try {
+              html = await this.webContents.executeJavaScript(
+                "document.body.innerHTML"
+              );
+            } catch (error) {
+              reject(error);
+              return;
             }
+            if (signal.aborted) {
+              const err = Error("Aborted");
+              err.name = "AbortError";
+              reject(err);
+              return;
+            }
+            const currentURL = this.webContents.getURL() || pageURL;
+            if (lastObtainedHTML !== html) {
+              unchangedCount = 0;
+              lastObtainedHTML = html;
+              try {
+                const an = await PatreonPageAnalyzer.analyze(html, signal, {
+                  proxy: this.#proxy,
+                  userAgent: WebBrowserView.#userAgent,
+                  cookie,
+                  currentURL
+                });
+                if (an.status === "complete") {
+                  resolve(an);
+                  return;
+                }
+              } catch (error) {
+                if (error instanceof Error && error.name === "AbortError") {
+                  reject(error);
+                  return;
+                }
+                console.warn(
+                  `WebBrowserView: analyze attempt failed for "${currentURL}":`,
+                  error
+                );
+              }
+            } else {
+              unchangedCount++;
+            }
+            if (unchangedCount >= maxUnchanged || attempts >= maxAttempts) {
+              __resolveFallback();
+              return;
+            }
+            __setTimer();
           }, 300);
 
         __setTimer();

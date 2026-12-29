@@ -11,6 +11,8 @@ import type {
   YouTubeConnectVerificationInfo
 } from "../util/YouTubeConfigurator";
 import type { WebBrowserSettings } from "../config/WebBrowserSettings";
+import type { ToolDownloadProgress, ToolStatus } from "../util/ToolManager";
+import type { AppLanguage } from "../../common/i18n/types";
 
 export type MainProcessRendererEvent =
   | "editorCreated"
@@ -31,7 +33,10 @@ export type MainProcessRendererEvent =
   | "youtubeConfiguratorStart"
   | "youtubeConnectVerificationInfo"
   | "youtubeConnectResult"
-  | "webBrowserSettings";
+  | "webBrowserSettings"
+  | "externalToolsModalOpen"
+  | "externalToolDownloadProgress"
+  | "languageChanged";
 
 export type MainProcessMainEvent =
   | "uiReady"
@@ -46,7 +51,8 @@ export type MainProcessMainEvent =
   | "confirmStartDownload"
   | "downloaderModalClose"
   | "youtubeConfiguratorModalClose"
-  | "webBrowserSettingsModalClose";
+  | "webBrowserSettingsModalClose"
+  | "externalToolsModalClose";
 
 export type UICommand =
   | "createEditor"
@@ -60,12 +66,15 @@ export type UICommand =
   | "startDownload"
   | "showHelpIcons"
   | "showAbout"
-  | "configureYouTube";
+  | "configureYouTube"
+  | "manageExternalTools"
+  | "openServerConsole";
 
 export interface AboutInfo {
   appName: string;
   appVersion: string;
   appURL: string;
+  upstreamURL: string;
 }
 
 export interface ActiveEditorInfo {
@@ -189,6 +198,10 @@ export type MainProcessRendererEventListener<
     (info: YouTubeConnectVerificationInfo) => void
   : E extends "youtubeConnectResult" ? (result: YouTubeConnectResult) => void
   : E extends "webBrowserSettings" ? (settings: WebBrowserSettings) => void
+  : E extends "externalToolsModalOpen" ? (statuses: ToolStatus[]) => void
+  : E extends "externalToolDownloadProgress" ?
+    (progress: ToolDownloadProgress) => void
+  : E extends "languageChanged" ? (language: AppLanguage) => void
   : never;
 
 export type MainProcessMainEventListener<E extends MainProcessMainEvent> =
@@ -206,4 +219,5 @@ export type MainProcessMainEventListener<E extends MainProcessMainEvent> =
   : E extends "downloaderModalClose" ? () => void
   : E extends "youtubeConfiguratorModalClose" ? () => void
   : E extends "webBrowserSettingsModalClose" ? () => void
+  : E extends "externalToolsModalClose" ? () => void
   : never;

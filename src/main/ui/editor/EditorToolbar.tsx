@@ -5,6 +5,7 @@ import { useCommands } from "../contexts/CommandsProvider";
 import { useEffect, useMemo, useState } from "react";
 import type { RecentDocument } from "../../util/RecentDocuments";
 import ToolbarButton from "../../../common/ui/components/ToolbarButton";
+import { useLanguage } from "../../../common/ui/contexts/LanguageProvider";
 
 const getEditorName = (editor: Editor) => {
   return `${editor.name}${editor.modified ? "*" : ""}`;
@@ -12,6 +13,7 @@ const getEditorName = (editor: Editor) => {
 
 function EditorToolbar() {
   const { editors, activeEditor, setActiveEditor } = useEditor();
+  const { language, setLanguage, t } = useLanguage();
   const [recentDocuments, setRecentDocuments] = useState<
     readonly RecentDocument[]
   >([]);
@@ -67,35 +69,45 @@ function EditorToolbar() {
             ))}
           </NavDropdown>
         : null}
-        <ToolbarButton icon="new_window" onClick={createEditor} tooltip="New" />
+        <ToolbarButton icon="new_window" onClick={createEditor} tooltip={t("toolbar.new")} />
         <ToolbarButton
           icon="folder_open"
           onClick={() => openFile()}
-          tooltip="Open file"
+          tooltip={t("toolbar.openFile")}
           split={recentDocumentSplitItems}
         />
         <ToolbarButton
           icon="save"
           disabled={!activeEditor}
           onClick={save}
-          tooltip="Save"
+          tooltip={t("toolbar.save")}
           split={[
-            { label: "Save", onClick: save },
-            { label: "Save as...", onClick: saveAs },
-            { label: "Preview", onClick: preview }
+            { label: t("toolbar.save"), onClick: save },
+            { label: t("toolbar.saveAs"), onClick: saveAs },
+            { label: t("toolbar.preview"), onClick: preview }
           ]}
         />
         <ToolbarButton
           icon="play_arrow"
           disabled={!activeEditor}
           onClick={startDownload}
-          tooltip="Start download"
+          tooltip={t("toolbar.startDownload")}
         />
       </Container>
-      {activeEditor ?
-        <Container className="justify-content-end">
+      <Container className="justify-content-end gap-1">
+        <Nav.Item>
+          <Button
+            size="sm"
+            variant="outline-light"
+            title={t("common.toggleLanguageTooltip")}
+            onClick={() => setLanguage(language === "zh-CN" ? "en" : "zh-CN")}
+          >
+            {t("common.toggleLanguage")}
+          </Button>
+        </Nav.Item>
+        {activeEditor ?
           <Nav.Item>
-            <Button size="sm" className="ms-auto" onClick={closeActiveEditor}>
+            <Button size="sm" className="ms-1" onClick={closeActiveEditor}>
               <span
                 className="material-icons"
                 style={{ lineHeight: "inherit" }}
@@ -104,8 +116,8 @@ function EditorToolbar() {
               </span>
             </Button>
           </Nav.Item>
-        </Container>
-      : null}
+        : null}
+      </Container>
     </Navbar>
   );
 }

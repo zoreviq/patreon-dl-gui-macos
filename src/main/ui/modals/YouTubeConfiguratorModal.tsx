@@ -7,6 +7,7 @@ import type {
   YouTubeConnectVerificationInfo
 } from "../../util/YouTubeConfigurator";
 import { showToast } from "../helpers/Toast";
+import { useLanguage } from "../../../common/ui/contexts/LanguageProvider";
 
 type YouTubeConfiguratorState =
   | {
@@ -23,6 +24,7 @@ type YouTubeConfiguratorState =
     };
 
 function YouTubeConfiguratorModal() {
+  const { t } = useLanguage();
   const [state, setState] = useState<YouTubeConfiguratorState | null>(null);
   const [show, setShow] = useState(false);
 
@@ -90,9 +92,9 @@ function YouTubeConfiguratorModal() {
   const copyCodeToClipboard = useCallback(() => {
     if (state?.phase === "connecting" && state.info) {
       navigator.clipboard.writeText(state.info.code);
-      showToast("success", "Copied to clipboard");
+      showToast("success", t("common.copied"));
     }
-  }, [state]);
+  }, [state, t]);
 
   const modalData = (() => {
     if (!state) {
@@ -101,8 +103,8 @@ function YouTubeConfiguratorModal() {
     if (state.phase === "init") {
       const msg =
         state.status.isConnected ?
-          "You are currently connected to YouTube."
-        : "You are not connected to YouTube.";
+          t("youtube.connected")
+        : t("youtube.notConnected");
       const icon: { className: string; style?: CSSProperties; symbol: string } =
 
           state.status.isConnected ?
@@ -115,9 +117,9 @@ function YouTubeConfiguratorModal() {
       const primaryButton =
         state.status.isConnected ?
           <Button variant="danger" onClick={disconnect}>
-            Disconnect
+            {t("youtube.disconnect")}
           </Button>
-        : <Button onClick={startConnect}>Connect</Button>;
+        : <Button onClick={startConnect}>{t("youtube.connect")}</Button>;
       return {
         contents: (
           <div className="py-2 d-flex align-items-center">
@@ -132,7 +134,7 @@ function YouTubeConfiguratorModal() {
         ),
         buttons: [
           <Button key="close.button" variant="secondary" onClick={hide}>
-            Close
+            {t("common.close")}
           </Button>,
           primaryButton
         ]
@@ -143,7 +145,7 @@ function YouTubeConfiguratorModal() {
         contents = (
           <div className="py-2 d-flex align-items-center">
             <Spinner size="sm" className="me-2" />
-            Please wait...
+            {t("youtube.pleaseWait")}
           </div>
         );
       } else {
@@ -158,16 +160,21 @@ function YouTubeConfiguratorModal() {
             {verificationURL}
           </a>
         );
+        const [prefix, suffix] = t("youtube.enterCode", { link: "\0" }).split("\0");
         contents = (
           <div>
-            <span>Go to {link} and enter the following code:</span>
+            <span>
+              {prefix}
+              {link}
+              {suffix}
+            </span>
             <div className="w-100 d-flex justify-content-center align-items-center mt-1 fs-4 text-info">
               {code}
               <Button
                 size="sm"
                 variant="dark"
                 className="rounded"
-                title="Copy to clipboard"
+                title={t("preview.copy")}
                 onClick={copyCodeToClipboard}
               >
                 <span
@@ -189,7 +196,7 @@ function YouTubeConfiguratorModal() {
             variant="secondary"
             onClick={cancelConnect}
           >
-            Cancel
+            {t("common.cancel")}
           </Button>
         ]
       };
@@ -201,12 +208,12 @@ function YouTubeConfiguratorModal() {
               <span className="material-symbols-outlined me-2 text-success">
                 check_circle
               </span>
-              You are now connected to YouTube.
+              {t("youtube.nowConnected")}
             </div>
           ),
           buttons: [
             <Button key="close.button.1" onClick={hide}>
-              Close
+              {t("common.close")}
             </Button>
           ]
         };
@@ -218,14 +225,14 @@ function YouTubeConfiguratorModal() {
                 <span className="material-symbols-outlined ms-2 text-danger">
                   error
                 </span>
-                Failed to connect to YouTube:
+                {t("youtube.failed")}
               </div>
               <div className="mt-1">{state.result.error}</div>
             </>
           ),
           buttons: [
             <Button key="close.button.2" onClick={hide}>
-              Close
+              {t("common.close")}
             </Button>
           ]
         };
@@ -249,7 +256,7 @@ function YouTubeConfiguratorModal() {
         centered
       >
         <Modal.Header>
-          <Modal.Title>YouTube Configurator</Modal.Title>
+          <Modal.Title>{t("youtube.title")}</Modal.Title>
         </Modal.Header>
         <Modal.Body className="p-3 flex-grow-1 overflow-auto bg-dark">
           {modalData.contents}

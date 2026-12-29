@@ -2,6 +2,9 @@ import MainProcess from "./main/MainProcess";
 import { app, session } from "electron";
 import parseArgs from "yargs-parser";
 import ServerConsoleProcess from "./server-console/ServerConsoleProcess";
+import { augmentMacOSPath } from "./main/util/ToolManager";
+
+augmentMacOSPath();
 
 /**
  * Electron injects the app name and version into the default user agent string. E.g.:

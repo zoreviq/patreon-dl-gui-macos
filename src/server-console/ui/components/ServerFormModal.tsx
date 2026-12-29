@@ -5,6 +5,7 @@ import type { Server } from "../../types/Server";
 import TextInputRow from "./TextInputRow";
 import SelectRow from "./SelectRow";
 import type { SaveServerFormResult } from "../../types/ServerConsoleInvocableMethods";
+import { useLanguage } from "../../../common/ui/contexts/LanguageProvider";
 
 const NEW_SERVER: Server = {
   name: "",
@@ -12,11 +13,6 @@ const NEW_SERVER: Server = {
   port: "auto",
   portNumber: 3000
 };
-
-const PORT_OPTIONS = [
-  { label: "Auto", value: "auto" },
-  { label: "Specify a port number", value: "manual" }
-];
 
 type ServerPropertyValues = {
   [K in keyof Server]?: Server[K];
@@ -34,6 +30,7 @@ const serverReducer = (
 };
 
 function ServerFormModal() {
+  const { t } = useLanguage();
   const [mode, setMode] = useState<"add" | "edit" | null>(null);
   const [server, setServerPropertyValues] = useReducer(serverReducer, {
     ...NEW_SERVER
@@ -90,7 +87,11 @@ function ServerFormModal() {
     return;
   }
 
-  const headerTitle = mode === "add" ? "Add server" : "Edit server";
+  const headerTitle = mode === "add" ? t("server.addServer") : t("server.editServer");
+  const portOptions = [
+    { label: t("server.portAuto"), value: "auto" },
+    { label: t("server.portManual"), value: "manual" }
+  ];
 
   return (
     <Modal
@@ -109,58 +110,52 @@ function ServerFormModal() {
         <Stack gap={2}>
           <TextInputRow
             type="text"
-            label="Name"
+            label={t("server.name")}
             value={server.name}
             onChange={(e) => {
               setServerPropertyValues({ name: e.target.value });
             }}
             error={errors?.name}
             helpTooltip={
-              helpIconsVisible ? "Provide a name for the server." : undefined
+              helpIconsVisible ? t("server.nameTooltip") : undefined
             }
           />
           <TextInputRow
             type="dir"
-            label="Data directory"
+            label={t("server.dataDir")}
             value={server.dataDir}
             onChange={(e) => {
               setServerPropertyValues({ dataDir: e.target.value });
             }}
             error={errors?.dataDir}
             helpTooltip={
-              helpIconsVisible ?
-                "Set this to the destination directory defined in your downloader's configuration."
-              : undefined
+              helpIconsVisible ? t("server.dataDirTooltip") : undefined
             }
           />
           <SelectRow
-            label="Port"
+            label={t("server.port")}
             value={server.port}
             onChange={(e) => {
               setServerPropertyValues({
                 port: e.target.value as typeof server.port
               });
             }}
-            options={PORT_OPTIONS}
+            options={portOptions}
             helpTooltip={
-              helpIconsVisible ?
-                'The port the server will listen on. Set to "Auto" to have one assigned automatically.'
-              : undefined
+              helpIconsVisible ? t("server.portTooltip") : undefined
             }
           />
           {server.port === "manual" ?
             <TextInputRow
               type="number"
               value={server.portNumber}
-              label="Port number"
+              label={t("server.portNumber")}
               onChange={(e) => {
                 setServerPropertyValues({ portNumber: Number(e.target.value) });
               }}
               error={errors?.portNumber}
               helpTooltip={
-                helpIconsVisible ?
-                  "Enter a valid port number between 1024 and 65535 (inclusive)."
-                : undefined
+                helpIconsVisible ? t("server.portNumberTooltip") : undefined
               }
             />
           : null}
@@ -170,15 +165,15 @@ function ServerFormModal() {
         <Stack direction="horizontal" className="w-100 justify-content-between">
           <div>
             <a href="#" className="link-info" onClick={toggleHelpIcons}>
-              {helpIconsVisible ? "Hide" : "Show"} help icons
+              {helpIconsVisible ? t("server.hideHelpIcons") : t("server.showHelpIcons")}
             </a>
           </div>
           <div>
             <Button variant="secondary" onClick={handleCancel}>
-              Cancel
+              {t("common.cancel")}
             </Button>
             <Button className="ms-2" onClick={handleSave}>
-              {mode === "add" ? "Add" : "Save"}
+              {mode === "add" ? t("common.add") : t("common.save")}
             </Button>
           </div>
         </Stack>

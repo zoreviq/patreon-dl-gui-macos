@@ -1,0 +1,31 @@
+NOTICE
+
+patreon-dl-gui-macos is an unofficial macOS adaptation based on:
+- patrickkfkan/patreon-dl-gui (https://github.com/patrickkfkan/patreon-dl-gui)
+  Copyright (c) 2025 Patrick Kan — Licensed under the MIT License.
+- patrickkfkan/patreon-dl (https://github.com/patrickkfkan/patreon-dl)
+  Copyright (c) 2025 Patrick Kan — Licensed under the MIT License.
+
+Per patrickkfkan/patreon-dl's NOTICE file (full copy at licenses/patreon-dl-NOTICE),
+this project includes the following third-party software:
+
+- LightGallery (https://www.lightgalleryjs.com/)
+  Copyright © 2016–2025
+  Licensed under the GNU General Public License v3.0 (GPLv3)
+  Developed by Srinivas Tamada and contributors.
+  Source: https://github.com/sachinchoolur/lightGallery
+
+- Bottleneck (https://github.com/SGrondin/bottleneck)
+  Licensed under the BSD 2-Clause License
+
+- Fast-Copy (https://github.com/planttheidea/fast-copy)
+  Licensed under the GNU General Public License v3.0 (GPLv3)
+
+- argv-split (https://github.com/75lb/argv-split)
+  Licensed under the GNU General Public License v2.0 (GPLv2)
+
+All other dependencies are used under permissive licenses such as MIT, Apache-2.0,
+or ISC, and retain their respective license terms inside `node_modules`.
+
+For full attribution details (including on-demand external tools, Electron/Chromium,
+and icon attribution), see THIRD_PARTY_LICENSES.md.

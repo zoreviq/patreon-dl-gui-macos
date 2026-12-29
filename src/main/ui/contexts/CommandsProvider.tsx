@@ -13,6 +13,7 @@ import {
 } from "react";
 import type { UIConfig, UIConfigSection } from "../../types/UIConfig";
 import { showToast } from "../helpers/Toast";
+import { useLanguage } from "../../../common/ui/contexts/LanguageProvider";
 
 export type CommandsContextValue = {
   [C in UICommand]: (...params: ExecUICommandParams<C>) => void;
@@ -45,6 +46,7 @@ const CommandsProvider = ({ children }: { children: React.ReactNode }) => {
     setEditorProp,
     setShowHelpIcons
   } = useEditor();
+  const { t } = useLanguage();
 
   const handleSaveResult = useCallback(
     (result: SaveFileConfigResult) => {
@@ -63,10 +65,10 @@ const CommandsProvider = ({ children }: { children: React.ReactNode }) => {
             `No matching editor for ID ${result.config.editorId} in saveResult`
           );
         }
-        showToast("success", "Config saved");
+        showToast("success", t("toolbar.configSaved"));
       }
     },
-    [editors, setEditorProp]
+    [editors, setEditorProp, t]
   );
 
   const createEditor = useCallback(async () => {
@@ -134,16 +136,16 @@ const CommandsProvider = ({ children }: { children: React.ReactNode }) => {
     }
     const { success } = await window.mainAPI.invoke("saveCurrentConfigAsDefault", activeEditor);
     if (success) {
-      showToast("success", "Default settings saved");
+      showToast("success", t("toolbar.defaultSettingsSaved"));
     }
-  }, [activeEditor]);
+  }, [activeEditor, t]);
 
   const resetDefaultConfig = useCallback(async () => {
     const { success } = await window.mainAPI.invoke("resetDefaultConfig");
     if (success) {
-      showToast("success", "Default settings reset");
+      showToast("success", t("toolbar.defaultSettingsReset"));
     }
-  }, []);
+  }, [t]);
 
   const startDownload = useCallback(async () => {
     if (!activeEditor) {
@@ -172,6 +174,14 @@ const CommandsProvider = ({ children }: { children: React.ReactNode }) => {
 
   const configureYouTube = useCallback(async () => {
     await window.mainAPI.invoke("configureYouTube");
+  }, []);
+
+  const manageExternalTools = useCallback(async () => {
+    await window.mainAPI.invoke("manageExternalTools");
+  }, []);
+
+  const openServerConsole = useCallback(async () => {
+    await window.mainAPI.invoke("openServerConsole");
   }, []);
 
   const webBrowser = useMemo(
@@ -214,6 +224,8 @@ const CommandsProvider = ({ children }: { children: React.ReactNode }) => {
     requestHelp,
     showAbout,
     configureYouTube,
+    manageExternalTools,
+    openServerConsole,
     webBrowser
   };
 

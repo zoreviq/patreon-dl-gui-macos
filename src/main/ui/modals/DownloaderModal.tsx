@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState, useMemo } from "react";
 import type { JSX } from "react";
 import { Button, Modal } from "react-bootstrap";
 import ReactDOMServer from "react-dom/server";
+import { useLanguage } from "../../../common/ui/contexts/LanguageProvider";
 
 const MAX_MESSAGES = 1000;
 
@@ -37,6 +38,7 @@ interface ContentsScrollParams {
 }
 
 function DownloaderModal() {
+  const { t } = useLanguage();
   const [state, setState] = useState<DownloaderState | null>(null);
   const [show, setShow] = useState(false);
   const contentsBufferRef = useRef("");
@@ -241,24 +243,24 @@ function DownloaderModal() {
     switch (state.status) {
       case "init":
         return state.info.hasError ?
-            "Could not create downloader instance"
-          : "Downloader ready";
+            t("downloader.initError")
+          : t("downloader.ready");
       case "running":
-        return "Download in progress...";
+        return t("downloader.inProgress");
       case "end":
         return (
-          state.info.hasError ? "Download ended with uncaught error"
-          : state.info.aborted ? "Download aborted"
-          : "Download finished"
+          state.info.hasError ? t("downloader.endedError")
+          : state.info.aborted ? t("downloader.aborted")
+          : t("downloader.finished")
         );
     }
-  }, [state]);
+  }, [state, t]);
 
   const message =
     state?.status === "init" && !state.info.hasError ?
       state.info.prompt ?
-        "Proceed?"
-      : "Download will begin shortly..."
+        t("downloader.proceedPrompt")
+      : t("downloader.startingShortly")
     : null;
 
   const headerButtons = useMemo(() => {
@@ -271,9 +273,9 @@ function DownloaderModal() {
           size="sm"
           variant="dark"
           className="rounded me-2"
-          title="Wrap text"
+          title={t("downloader.wrapText")}
           onClick={wrapText}
-          aria-label="Wrap text"
+          aria-label={t("downloader.wrapText")}
         >
           <span
             className="material-symbols-outlined"
@@ -286,9 +288,9 @@ function DownloaderModal() {
           size="sm"
           variant="dark"
           className="rounded me-2"
-          title="Clear messages"
+          title={t("downloader.clearMessages")}
           onClick={clearMessages}
-          aria-label="Clear messages"
+          aria-label={t("downloader.clearMessages")}
         >
           <span
             className="material-symbols-outlined"
@@ -299,7 +301,7 @@ function DownloaderModal() {
         </Button>
       </>
     );
-  }, [state]);
+  }, [state, t]);
 
   const footerButtons = useMemo(() => {
     if (!state) {
@@ -309,23 +311,23 @@ function DownloaderModal() {
       case "init":
         return (
           state.info.hasError ?
-            <Button variant="secondary" onClick={close} aria-label="Close">
-              Close
+            <Button variant="secondary" onClick={close} aria-label={t("common.close")}>
+              {t("common.close")}
             </Button>
           : state.info.prompt ?
             <>
               <Button
                 variant="secondary"
                 onClick={() => confirmStartDownload(false)}
-                aria-label="Cancel download"
+                aria-label={t("common.cancel")}
               >
-                Cancel
+                {t("common.cancel")}
               </Button>
               <Button
                 onClick={() => confirmStartDownload(true)}
-                aria-label="Proceed"
+                aria-label={t("common.proceed")}
               >
-                Proceed
+                {t("common.proceed")}
               </Button>
             </>
           : null
@@ -335,19 +337,19 @@ function DownloaderModal() {
           <Button
             variant="danger"
             onClick={abortDownload}
-            aria-label="Abort download"
+            aria-label={t("common.abort")}
           >
-            Abort
+            {t("common.abort")}
           </Button>
         );
       case "end":
         return (
-          <Button variant="secondary" onClick={close} aria-label="Close">
-            Close
+          <Button variant="secondary" onClick={close} aria-label={t("common.close")}>
+            {t("common.close")}
           </Button>
         );
     }
-  }, [state]);
+  }, [state, t]);
 
   const onContentsScroll = useCallback(() => {
     const bodyEl = contentsElRef.current;

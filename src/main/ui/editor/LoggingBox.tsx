@@ -8,6 +8,7 @@ import { Container, Tab, Tabs } from "react-bootstrap";
 import { useCallback, useMemo } from "react";
 import type { LogLevel } from "patreon-dl";
 import _ from "lodash";
+import { useLanguage } from "../../../common/ui/contexts/LanguageProvider";
 
 interface LoggingBoxState {
   consoleLogger: UIConfig["logger.console"];
@@ -38,6 +39,7 @@ const LOG_LEVEL_OPTIONS: UnionToObjectTuple<LogLevel, { label: string }> = [
 
 function LoggingBox() {
   const { config } = useConfig();
+  const { t } = useLanguage();
   const state = getLoggingBoxState(config);
 
   const getCommonElements = useCallback(
@@ -46,39 +48,39 @@ function LoggingBox() {
         <>
           <CheckboxRow
             config={[forType, "include.date.time"]}
-            label="Include date-time"
-            helpTooltip="Include the date and time of a message."
+            label={t("logging.includeDateTime")}
+            helpTooltip={t("logging.includeDateTimeTooltip")}
           />
           <CheckboxRow
             config={[forType, "include.level"]}
-            label="Include level"
-            helpTooltip="Include the log level of a message."
+            label={t("logging.includeLevel")}
+            helpTooltip={t("logging.includeLevelTooltip")}
           />
           <CheckboxRow
             config={[forType, "include.originator"]}
-            label="Include originator"
-            helpTooltip="Include the originator of a message."
+            label={t("logging.includeOriginator")}
+            helpTooltip={t("logging.includeOriginatorTooltip")}
           />
           <CheckboxRow
             config={[forType, "include.error.stack"]}
-            label="Include error stack"
-            helpTooltip="Include the full error stack for error messages."
+            label={t("logging.includeErrorStack")}
+            helpTooltip={t("logging.includeErrorStackTooltip")}
           />
           <TextInputRow
             config={[forType, "date.time.format"]}
-            label="Datetime format"
-            helpTooltip="The string pattern to format date and time."
+            label={t("logging.datetimeFormat")}
+            helpTooltip={t("logging.datetimeFormatTooltip")}
             helpHasMoreInfo
           />
           <CheckboxRow
             config={[forType, "color"]}
-            label="Colorize"
-            helpTooltip="Colorize messages."
+            label={t("logging.colorize")}
+            helpTooltip={t("logging.colorizeTooltip")}
           />
         </>
       );
     },
-    []
+    [t]
   );
 
   return useMemo(() => {
@@ -91,20 +93,20 @@ function LoggingBox() {
         <Tab
           className="pb-2"
           eventKey="logging-console-logger"
-          title="Console logger"
+          title={t("logging.consoleLogger")}
         >
           <Container fluid>
             <CheckboxRow
               config={["logger.console", "enabled"]}
-              label="Enabled"
-              helpTooltip="Enable the console logger."
+              label={t("logging.enabled")}
+              helpTooltip={t("logging.enableConsoleTooltip")}
               ariaLabel="Enable console logger"
             />
             <SelectRow
               config={["logger.console", "log.level"]}
-              label="Log level"
+              label={t("logging.logLevel")}
               options={LOG_LEVEL_OPTIONS}
-              helpTooltip="Logging level."
+              helpTooltip={t("logging.logLevelTooltip")}
               helpHasMoreInfo
             />
             {getCommonElements("logger.console")}
@@ -114,60 +116,60 @@ function LoggingBox() {
         <Tab
           className="pb-2"
           eventKey="logging-file-logger"
-          title="File logger"
+          title={t("logging.fileLogger")}
         >
           <Container fluid>
             <CheckboxRow
               config={["logger.file.1", "enabled"]}
-              label="Enabled"
-              helpTooltip="Enable file logging."
+              label={t("logging.enabled")}
+              helpTooltip={t("logging.enableFileTooltip")}
               ariaLabel="Enable file logging"
             />
             <SelectRow
               config={["logger.file.1", "log.level"]}
-              label="Log level"
+              label={t("logging.logLevel")}
               options={LOG_LEVEL_OPTIONS}
-              helpTooltip="Logging level."
+              helpTooltip={t("logging.logLevelTooltip")}
               helpHasMoreInfo
             />
             <TextInputRow
               type="dir"
               config={["logger.file.1", "log.dir"]}
-              label="Directory"
+              label={t("logging.directory")}
               insertables={[
                 { value: "{out.dir}", label: "out dir" },
                 { value: "{target.url.path}", label: "target url pathname" },
                 { value: "{datetime.yyyymmdd}", label: "log date" }
               ]}
-              helpTooltip="The destination directory of the log file. Can be a fixed path or string pattern."
+              helpTooltip={t("logging.directoryTooltip")}
               helpHasMoreInfo
             />
             <TextInputRow
               config={["logger.file.1", "log.filename"]}
-              label="Filename"
+              label={t("logging.filename")}
               insertables={[
                 { value: "{target.url.path}", label: "target url pathname" },
                 { value: "{log.level}", label: "log level" },
                 { value: "{datetime.yyyymmdd}", label: "log date" }
               ]}
-              helpTooltip="The filename of the log file. Can be a fixed name or string pattern."
+              helpTooltip={t("logging.filenameTooltip")}
               helpHasMoreInfo
             />
             <SelectRow
               config={["logger.file.1", "file.exists.action"]}
-              label="If file exists"
+              label={t("logging.ifFileExists")}
               options={[
-                { value: "append", label: "Append" },
-                { value: "overwrite", label: "Overwrite" }
+                { value: "append", label: t("common.append") },
+                { value: "overwrite", label: t("common.overwrite") }
               ]}
-              helpTooltip="The action to take if log file already exists."
+              helpTooltip={t("logging.ifFileExistsTooltip")}
             />
             {getCommonElements("logger.file.1")}
           </Container>
         </Tab>
       </Tabs>
     );
-  }, [state]);
+  }, [state, t, getCommonElements]);
 }
 
 export default LoggingBox;

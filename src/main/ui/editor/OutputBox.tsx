@@ -7,6 +7,7 @@ import { Container, Tab, Tabs } from "react-bootstrap";
 import { useMemo } from "react";
 import type { FileExistsAction } from "patreon-dl";
 import _ from "lodash";
+import { useLanguage } from "../../../common/ui/contexts/LanguageProvider";
 
 interface OutputBoxState {
   campaignDirNameFormat: string;
@@ -36,19 +37,23 @@ function getOutputBoxState(config: UIConfig): OutputBoxState {
   return state;
 }
 
-const FILE_EXISTS_ACTION_OPTIONS: UnionToObjectTuple<
-  FileExistsAction,
-  { label: string }
-> = [
-  { value: "skip", label: "Skip" },
-  { value: "overwrite", label: "Overwrite" },
-  { value: "saveAsCopy", label: "Save as copy" },
-  { value: "saveAsCopyIfNewer", label: "Save as copy if newer" }
-];
-
 function OutputBox() {
   const { config } = useConfig();
+  const { t } = useLanguage();
   const state = getOutputBoxState(config);
+
+  const fileExistsOptions: UnionToObjectTuple<
+    FileExistsAction,
+    { label: string }
+  > = useMemo(
+    () => [
+      { value: "skip", label: t("common.skip") },
+      { value: "overwrite", label: t("common.overwrite") },
+      { value: "saveAsCopy", label: t("common.saveAsCopy") },
+      { value: "saveAsCopyIfNewer", label: t("common.saveAsCopyIfNewer") }
+    ],
+    [t]
+  );
 
   return useMemo(() => {
     return (
@@ -57,11 +62,11 @@ function OutputBox() {
         variant="underline"
         className="mb-2 py-1 px-3"
       >
-        <Tab className="pb-2" eventKey="output-file-naming" title="File naming">
+        <Tab className="pb-2" eventKey="output-file-naming" title={t("output.fileNaming")}>
           <Container fluid>
             <TextInputRow
               config={["output", "campaign.dir.name.format"]}
-              label="Campaign directory"
+              label={t("output.campaignDir")}
               insertables={[
                 { value: "{creator.vanity}", label: "creator vanity" },
                 { value: "{creator.name}", label: "creator name" },
@@ -69,13 +74,13 @@ function OutputBox() {
                 { value: "{campaign.name}", label: "campaign name" },
                 { value: "{campaign.id}", label: "campaign id" }
               ]}
-              helpTooltip="Campaign directory name format."
+              helpTooltip={t("output.campaignDirTooltip")}
               helpHasMoreInfo
               ariaLabel="Campaign directory name format"
             />
             <TextInputRow
               config={["output", "content.dir.name.format"]}
-              label="Content directory"
+              label={t("output.contentDir")}
               insertables={[
                 { value: "{content.id}", label: "content id" },
                 { value: "{content.slug}", label: "slug" },
@@ -83,13 +88,13 @@ function OutputBox() {
                 { value: "{content.type}", label: "type" },
                 { value: "{content.publishDate}", label: "publish date" }
               ]}
-              helpTooltip="Content directory name format."
+              helpTooltip={t("output.contentDirTooltip")}
               helpHasMoreInfo
               ariaLabel="Content directory name format"
             />
             <TextInputRow
               config={["output", "media.filename.format"]}
-              label="Media file"
+              label={t("output.mediaFile")}
               insertables={[
                 { value: "{media.id}", label: "media id" },
                 { value: "{media.filename}", label: "default filename" },
@@ -101,7 +106,7 @@ function OutputBox() {
                 { value: "{src.title}", label: "source title" },
                 { value: "{src.date}", label: "source date" }
               ]}
-              helpTooltip="Media filename format."
+              helpTooltip={t("output.mediaFileTooltip")}
               helpHasMoreInfo
               ariaLabel="Media filename format"
             />
@@ -111,35 +116,35 @@ function OutputBox() {
         <Tab
           className="pb-2"
           eventKey="output-file-exists-action"
-          title="File exists action"
+          title={t("output.fileExistsAction")}
         >
           <Container fluid>
             <SelectRow
               config={["output", "content.file.exists.action"]}
-              label="Content file exists"
-              options={FILE_EXISTS_ACTION_OPTIONS}
-              helpTooltip="The action to take if file already exists."
+              label={t("output.contentFileExists")}
+              options={fileExistsOptions}
+              helpTooltip={t("output.fileExistsTooltip")}
               ariaLabel="Content file exists action"
             />
             <SelectRow
               config={["output", "info.file.exists.action"]}
-              label="Info file exists"
-              options={FILE_EXISTS_ACTION_OPTIONS}
-              helpTooltip="The action to take if file already exists."
+              label={t("output.infoFileExists")}
+              options={fileExistsOptions}
+              helpTooltip={t("output.fileExistsTooltip")}
               ariaLabel="Information file exists action"
             />
             <SelectRow
               config={["output", "info.api.file.exists.action"]}
-              label="Info API file exists"
-              options={FILE_EXISTS_ACTION_OPTIONS}
-              helpTooltip="The action to take if file already exists."
+              label={t("output.infoAPIFileExists")}
+              options={fileExistsOptions}
+              helpTooltip={t("output.fileExistsTooltip")}
               ariaLabel="API file exists action"
             />
           </Container>
         </Tab>
       </Tabs>
     );
-  }, [state]);
+  }, [state, t, fileExistsOptions]);
 }
 
 export default OutputBox;

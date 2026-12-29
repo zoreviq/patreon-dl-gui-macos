@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { Button, Modal } from "react-bootstrap";
 import type { FileConfig } from "../../types/FileConfig";
+import { useLanguage } from "../../../common/ui/contexts/LanguageProvider";
 
 function ConfirmSaveModal() {
+  const { t } = useLanguage();
   const [fileConfig, setFileConfig] = useState<FileConfig<"hasPath"> | null>(
     null
   );
@@ -66,7 +68,7 @@ function ConfirmSaveModal() {
               <span>{name}</span>
               <span className="fs-6 text-info">{filePath}</span>
               <span className="mt-2 fs-5">
-                Overwrite existing file with the following contents?
+                {t("confirmSave.prompt")}
               </span>
             </div>
           </Modal.Title>
@@ -78,15 +80,15 @@ function ConfirmSaveModal() {
           {contents}
         </Modal.Body>
         <Modal.Footer className="bg-dark">
-          <Button variant="secondary" onClick={cancel} aria-label="Cancel save">
-            Cancel
+          <Button variant="secondary" onClick={cancel} aria-label={t("common.cancel")}>
+            {t("common.cancel")}
           </Button>
           <Button
             variant="primary"
             onClick={confirm}
-            aria-label="Confirm overwrite"
+            aria-label={t("common.overwrite")}
           >
-            Overwrite
+            {t("common.overwrite")}
           </Button>
         </Modal.Footer>
       </Modal>

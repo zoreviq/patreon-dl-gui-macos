@@ -13,6 +13,8 @@ import type { SaveFileConfigResult } from "../types/MainEvents";
 import RecentDocuments from "../util/RecentDocuments";
 import type { OpenFileResult } from "../types/MainInvocableMethods";
 import { openFSChooser } from "../../common/util/FS";
+import { getLanguage } from "../../common/config/LanguageSettings";
+import { translate } from "../../common/i18n";
 
 export function FileEventSupportMixin<TBase extends MainProcessConstructor>(
   Base: TBase
@@ -73,7 +75,10 @@ export function FileEventSupportMixin<TBase extends MainProcessConstructor>(
               });
             });
           }
-          dialog.showErrorBox("Error", alerts.map((m) => m.text).join(EOL));
+          dialog.showErrorBox(
+            translate(getLanguage(), "common.error"),
+            alerts.map((m) => m.text).join(EOL)
+          );
           return {
             hasError: true
           };
@@ -186,7 +191,10 @@ export function FileEventSupportMixin<TBase extends MainProcessConstructor>(
     #doSave(config: FileConfig<"hasPath">): SaveFileConfigResult {
       const result = saveFileConfig(config);
       if (result.hasError) {
-        dialog.showErrorBox("Error", result.error);
+        dialog.showErrorBox(
+          translate(getLanguage(), "common.error"),
+          result.error
+        );
       } else {
         this.#addRecentDocument(config.filePath);
       }

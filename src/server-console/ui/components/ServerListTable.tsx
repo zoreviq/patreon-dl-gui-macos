@@ -9,6 +9,10 @@ import { DataGrid, type Column } from "react-data-grid";
 import type { ServerConsoleInvocableMethod } from "../../types/ServerConsoleInvocableMethods";
 import type { ServerErrorModalProps } from "./ServerErrorModal";
 import ServerErrorModal from "./ServerErrorModal";
+import { useLanguage } from "../../../common/ui/contexts/LanguageProvider";
+import type { TranslationKey } from "../../../common/i18n";
+
+type TranslateFn = (key: TranslationKey, params?: Record<string, string | number>) => string;
 
 interface ServerActionButtonProps {
   entry: ServerListEntry;
@@ -67,7 +71,7 @@ async function openExternalBrowser(url?: string) {
   }
 }
 
-function getColumns(entries: ServerListEntry[]): Column<Row>[] {
+function getColumns(entries: ServerListEntry[], t: TranslateFn): Column<Row>[] {
   let statusColumnMinWidth = 100;
   if (
     entries.some(
@@ -77,43 +81,43 @@ function getColumns(entries: ServerListEntry[]): Column<Row>[] {
     statusColumnMinWidth = 280;
   }
   return [
-    { key: "name", name: "Server", sortable: true, editable: false },
-    { key: "dataDir", name: "Data directory", editable: false },
+    { key: "name", name: t("server.colName"), sortable: true, editable: false },
+    { key: "dataDir", name: t("server.colDataDir"), editable: false },
     {
       key: "statusEl",
-      name: "Status",
+      name: t("server.colStatus"),
       minWidth: statusColumnMinWidth,
       sortable: true,
       editable: false
     },
-    { key: "actionEl", name: "Action", editable: false, resizable: false }
+    { key: "actionEl", name: t("server.colAction"), editable: false, resizable: false }
   ];
 }
 
-function getActionEl(entry: ServerListEntry) {
+function getActionEl(entry: ServerListEntry, t: TranslateFn) {
   const predefined: Record<string, ServerActionButtonProps> = {
     start: {
       entry,
       icon: "play_arrow",
-      title: "Start",
+      title: t("server.actionStart"),
       invoke: "startServer"
     },
     stop: {
       entry,
       icon: "stop",
-      title: "Stop",
+      title: t("server.actionStop"),
       invoke: "stopServer"
     },
     edit: {
       entry,
       icon: "edit",
-      title: "Edit",
+      title: t("common.edit"),
       invoke: "editServer"
     },
     delete: {
       entry,
       icon: "delete",
-      title: "Delete",
+      title: t("common.delete"),
       invoke: "deleteServer"
     }
   };
@@ -182,24 +186,32 @@ function getActionEl(entry: ServerListEntry) {
 
 function getStatusEl(
   entry: ServerListEntry,
-  showErrorModalFn: (entry: ServerListEntry & { status: "error" }) => void
+  showErrorModalFn: (entry: ServerListEntry & { status: "error" }) => void,
+  t: TranslateFn
 ) {
   let statusEl: React.ReactNode;
   switch (entry.status) {
     case "stopped": {
-      statusEl = <span>Stopped</span>;
+      statusEl = <span>{t("server.statusStopped")}</span>;
       break;
     }
     case "error": {
       statusEl = (
         <Stack direction="horizontal" className="text-danger" gap={2}>
-          <span>Failed to {entry.action}.</span>
+          <span>
+            {t("server.statusFailed", {
+              action:
+                entry.action === "start"
+                  ? t("server.actionStart")
+                  : t("server.actionStop")
+            })}
+          </span>
           <a
             href="#"
             className="link-info"
             onClick={() => showErrorModalFn(entry)}
           >
-            More info
+            {t("server.moreInfo")}
           </a>
         </Stack>
       );
@@ -208,7 +220,7 @@ function getStatusEl(
     case "running": {
       statusEl = (
         <Stack direction="horizontal" gap={2}>
-          <span>Running:</span>
+          <span>{t("server.statusRunning")}</span>
           <a
             href="#"
             onClick={() => {
@@ -222,11 +234,11 @@ function getStatusEl(
       break;
     }
     case "starting": {
-      statusEl = <span>Starting...</span>;
+      statusEl = <span>{t("server.statusStarting")}</span>;
       break;
     }
     case "stopping": {
-      statusEl = <span>Stopping...</span>;
+      statusEl = <span>{t("server.statusStopping")}</span>;
       break;
     }
   }
@@ -234,6 +246,7 @@ function getStatusEl(
 }
 
 function ServerListTable() {
+  const { t } = useLanguage();
   const [serverList, setServerList] = useState<ServerList | null>(null);
   const [sortColumns, setSortColumns] = useState<readonly SortColumn[]>([]);
   const [errorModalData, setErrorModalData] = useState<ErrorModalData | null>(
@@ -271,11 +284,11 @@ function ServerListTable() {
           name: entry.server.name,
           dataDir: entry.server.dataDir,
           status: entry.status,
-          statusEl: getStatusEl(entry, showErrorModal),
-          actionEl: getActionEl(entry)
+          statusEl: getStatusEl(entry, showErrorModal, t),
+          actionEl: getActionEl(entry, t)
         }))
       : [],
-    [serverList, showErrorModal]
+    [serverList, showErrorModal, t]
   );
 
   const sortedRows = useMemo(() => {
@@ -310,16 +323,16 @@ function ServerListTable() {
     if (!serverList) {
       return [];
     }
-    return getColumns(serverList.entries);
-  }, [serverList]);
+    return getColumns(serverList.entries, t);
+  }, [serverList, t]);
 
   const noRowsEl = useMemo(
     () => (
       <div className="p-4" style={{ textAlign: "center", gridColumn: "1/-1" }}>
-        No servers configured
+        {t("server.noServers")}
       </div>
     ),
-    []
+    [t]
   );
 
   if (!serverList) {

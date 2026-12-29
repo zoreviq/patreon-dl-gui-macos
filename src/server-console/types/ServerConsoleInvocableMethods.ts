@@ -1,6 +1,7 @@
 import type { OpenDialogOptions } from "electron";
 import type { Server } from "./Server";
 import type { FSChooserResult } from "../../common/util/FS";
+import type { AppLanguage } from "../../common/i18n/types";
 
 export type ServerConsoleInvocableMethod =
   | "selectServerListEntry"
@@ -14,7 +15,9 @@ export type ServerConsoleInvocableMethod =
   | "stopServer"
   | "startAllServers"
   | "stopAllServers"
-  | "openExternalBrowser";
+  | "openExternalBrowser"
+  | "getLanguage"
+  | "setLanguage";
 
 export type SaveServerFormResult =
   | {
@@ -41,4 +44,6 @@ export type ServerConsoleInvocableMethodHandler<
   : M extends "startAllServers" ? () => void
   : M extends "stopAllServers" ? () => void
   : M extends "openExternalBrowser" ? (url: string) => void
+  : M extends "getLanguage" ? () => AppLanguage
+  : M extends "setLanguage" ? (language: AppLanguage) => AppLanguage
   : never;

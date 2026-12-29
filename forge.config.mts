@@ -4,6 +4,7 @@ import type { ForgeConfig } from '@electron-forge/shared-types';
 import { MakerWix } from '@electron-forge/maker-wix';
 import { MakerZIP } from '@electron-forge/maker-zip';
 import { MakerDeb } from '@electron-forge/maker-deb';
+import { MakerDMG } from '@electron-forge/maker-dmg';
 import { MakerRpm, MakerRpmConfig } from '@electron-forge/maker-rpm';
 import { AutoUnpackNativesPlugin } from '@electron-forge/plugin-auto-unpack-natives';
 import { VitePlugin } from '@electron-forge/plugin-vite';
@@ -19,16 +20,31 @@ const __dirname = path.dirname(__filename);
 const isMakePhase = process.env.FORGE_PHASE === 'make';
 const isPackagePhase = process.env.FORGE_PHASE === 'package';
 
+const extraResources = [
+  path.join(__dirname, 'resources_out/bin'),
+  path.join(__dirname, 'LICENSE'),
+  path.join(__dirname, 'NOTICE'),
+  path.join(__dirname, 'THIRD_PARTY_LICENSES.md'),
+  path.join(__dirname, 'licenses'),
+  ...(process.platform === 'linux'
+    ? [
+        path.join(
+          __dirname,
+          'src/resources/packaging/patreon-dl-gui-server-console.desktop'
+        )
+      ]
+    : [])
+];
+
 const config: ForgeConfig = {
   packagerConfig: {
     asar: true,
-    extraResource: [
-      path.join(__dirname, 'resources_out/bin'),
-      path.join(
-        __dirname,
-        'src/resources/packaging/patreon-dl-gui-server-console.desktop'
-      )
-    ],
+    appBundleId: 'com.patreondlgui.macos',
+    appCategoryType: 'public.app-category.utilities',
+    ...(process.platform === 'darwin'
+      ? { icon: path.join(__dirname, 'assets/icon') }
+      : {}),
+    extraResource: extraResources,
   },
   rebuildConfig: {},
   makers: [
@@ -44,6 +60,13 @@ const config: ForgeConfig = {
       }
     }),
     new MakerZIP({}, ['darwin']),
+    new MakerDMG(
+      {
+        format: 'ULFO',
+        icon: path.join(__dirname, 'assets/icon.icns')
+      },
+      ['darwin']
+    ),
     new MakerRpm({
       options: {
         /**
@@ -122,11 +145,29 @@ const config: ForgeConfig = {
   ],
   hooks: {
     async postPackage(_config, packageResult) {
+      const electronPkg = JSON.parse(
+        fs.readFileSync(
+          path.join(__dirname, 'node_modules/electron/package.json'),
+          'utf8'
+        )
+      ) as { version: string };
+      const electronVersion = electronPkg.version;
+      const targetArch = packageResult.arch;
+
       for (const outputPath of packageResult.outputPaths) {
         // Write a minimal package.json to install externalized modules.
         // Vite generates CJS code for these modules so they cannot be bundled.
-        // Place node_modules in ouputPath/resources.
-        const appDir = path.join(outputPath, 'resources');
+        // On macOS, resources live inside <AppName>.app/Contents/Resources.
+        let appDir = path.join(outputPath, 'resources');
+        if (packageResult.platform === 'darwin') {
+          const appBundle = fs
+            .readdirSync(outputPath)
+            .find((entry) => entry.endsWith('.app'));
+          if (!appBundle) {
+            throw new Error(`No .app bundle found in ${outputPath}`);
+          }
+          appDir = path.join(outputPath, appBundle, 'Contents', 'Resources');
+        }
         if (!fs.existsSync(appDir)) {
           fs.mkdirSync(appDir, { recursive: true });
         }
@@ -137,8 +178,20 @@ const config: ForgeConfig = {
           }
         }, null, 2));
         execSync('npm install --omit=dev', { cwd: appDir, stdio: 'inherit' });
-        // Rebuild better-sqlite3 to prevent NODE_MODULE_VERSION mismatch
-        execSync('npx electron-rebuild', { cwd: appDir, stdio: 'inherit' });
+        // Rebuild better-sqlite3 against the exact packaged Electron ABI & arch
+        const electronRebuildBin = path.join(
+          __dirname,
+          'node_modules/.bin/electron-rebuild'
+        );
+        execSync(
+          `"${electronRebuildBin}" --version ${electronVersion} --arch ${targetArch} --module-dir "${appDir}" --only better-sqlite3`,
+          { cwd: __dirname, stdio: 'inherit' }
+        );
+        // Ensure helper binary stays executable on POSIX platforms
+        const embedBin = path.join(appDir, 'bin', 'patreon-dl-embed');
+        if (fs.existsSync(embedBin)) {
+          fs.chmodSync(embedBin, 0o755);
+        }
       }
     },
     async postMake(config, makeResults) {
@@ -168,5 +221,19 @@ const config: ForgeConfig = {
     }
   }
 };
+
+// Drop makers that cannot run on the current host so `npm run make` works on every OS.
+config.makers = config.makers.filter((maker) => {
+  if (maker instanceof MakerWix) {
+    return process.platform === 'win32';
+  }
+  if (maker instanceof MakerDeb || maker instanceof MakerRpm) {
+    return process.platform === 'linux';
+  }
+  if (maker instanceof MakerZIP || maker instanceof MakerDMG) {
+    return process.platform === 'darwin';
+  }
+  return true;
+});
 
 export default config;

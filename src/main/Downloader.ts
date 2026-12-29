@@ -22,6 +22,7 @@ import {
 } from "./Constants";
 import { Shescape } from "shescape";
 import { getErrorString } from "../common/util/Misc";
+import { detectTool } from "./util/ToolManager";
 
 const shescape = new Shescape({
   shell: process.platform === "darwin" ? "zsh" : true
@@ -40,10 +41,15 @@ export function convertUIConfigToPatreonDLOptions(
 
   const fileConfig = convertUIConfigToFileContents(uiConfig, extra);
 
+  const resolvedFFmpegPath =
+    fileConfig.downloader["path.to.ffmpeg"] || detectTool("ffmpeg")?.path || "";
+  const resolvedDenoPath =
+    fileConfig.downloader["path.to.deno"] || detectTool("deno")?.path || "";
+
   const downloaderOptions: DownloaderOptions = {
     cookie: fileConfig.downloader["cookie"],
-    pathToFFmpeg: fileConfig.downloader["path.to.ffmpeg"],
-    pathToDeno: fileConfig.downloader["path.to.deno"],
+    pathToFFmpeg: resolvedFFmpegPath,
+    pathToDeno: resolvedDenoPath,
     pathToYouTubeCredentials:
       (
         uiConfig["embed.downloader.youtube"].type === "default" &&
@@ -244,8 +250,10 @@ function getYtdlpArgs(
   config: UIConfig["embed.downloader.vimeo" | "embed.downloader.sproutvideo"]
 ) {
   const args = [...baseArgs];
-  if (config["helper.ytdlp.path"].trim()) {
-    args.push("--yt-dlp", shescape.quote(config["helper.ytdlp.path"].trim()));
+  const ytdlpPath =
+    config["helper.ytdlp.path"].trim() || detectTool("yt-dlp")?.path || "";
+  if (ytdlpPath) {
+    args.push("--yt-dlp", shescape.quote(ytdlpPath));
   }
   if (config["helper.password"].trim()) {
     args.push(

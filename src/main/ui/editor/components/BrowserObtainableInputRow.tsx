@@ -20,6 +20,7 @@ import {
 import { useCallback, useEffect, useState } from "react";
 import type { AccessibilityProps, HelpProps } from "../../../../common/ui";
 import { createHelpIcon } from "./Common";
+import { useLanguage } from "../../../../common/ui/contexts/LanguageProvider";
 
 type PropWithSupportData<
   S extends UIConfigSectionWithPropsOf<BrowserObtainableInput>
@@ -44,11 +45,12 @@ function BrowserObtainableInputRow<
   S extends UIConfigSectionWithPropsOf<BrowserObtainableInput>
 >(props: BrowserObtainableInputRowProps<S>) {
   const { config, setConfigValue } = useConfig();
+  const { t } = useLanguage();
   const [capturePaused, setCapturePaused] = useState(false);
   const {
     config: target,
     label,
-    manualInputModeLabel = "Enter value",
+    manualInputModeLabel = t("capture.enterValue"),
     onManualValueChange,
     disableManualInput = false,
     ariaLabel
@@ -117,17 +119,21 @@ function BrowserObtainableInputRow<
           </Dropdown.Item>
           <Dropdown.Item href="#" onClick={() => setInputMode("browser")}>
             <div className="d-flex align-items-center">
-              <span className="fs-6 me-2 material-icons">language</span>Capture
-              from browser
+              <span className="fs-6 me-2 material-icons">language</span>
+              {t("capture.fromBrowser")}
             </div>
           </Dropdown.Item>
         </Dropdown.Menu>
       </Dropdown>
     : null;
 
-  const capturingText = "Capturing from browser...";
+  const capturingText = t("capture.capturing");
+  const displayDescription =
+    browserValue?.description === "No target identified" ? t("capture.noTarget")
+    : browserValue?.description === "No cookie found" ? t("capture.noCookie")
+    : browserValue?.description;
   const floatingText =
-    capturePaused ? `(Paused)${browserValue ? ` ${capturingText}` : ""}`
+    capturePaused ? `${t("capture.paused")}${browserValue ? ` ${capturingText}` : ""}`
     : browserValue && browserValue.description ? capturingText
     : null;
 
@@ -145,7 +151,7 @@ function BrowserObtainableInputRow<
         size="sm"
         readOnly
         className={`bg-body text-light ${!browserValue?.value ? "fst-italic" : ""}`}
-        value={browserValue?.description || capturingText}
+        value={displayDescription || capturingText}
         aria-label={ariaLabel || label}
       />;
 
@@ -166,8 +172,8 @@ function BrowserObtainableInputRow<
           variant="link"
           className="bg-body"
           onClick={() => setCapturePaused(!capturePaused)}
-          title={capturePaused ? "Resume capture" : "Pause capture"}
-          aria-label={capturePaused ? "Resume capture" : "Pause capture"}
+          title={capturePaused ? t("capture.resume") : t("capture.pause")}
+          aria-label={capturePaused ? t("capture.resume") : t("capture.pause")}
         >
           <span
             className="fs-4 text-info material-icons"

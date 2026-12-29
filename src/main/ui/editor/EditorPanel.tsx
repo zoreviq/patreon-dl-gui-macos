@@ -9,9 +9,11 @@ import { useEffect } from "react";
 import { Tab, Tabs } from "react-bootstrap";
 import { useCommands } from "../contexts/CommandsProvider";
 import NetworkBox from "./NetworkBox";
+import { useLanguage } from "../../../common/ui/contexts/LanguageProvider";
 
 function EditorPanel() {
   const { closeActiveEditor } = useCommands();
+  const { t } = useLanguage();
 
   useEffect(() => {
     const closeEditorKeyListener = (event: KeyboardEvent) => {
@@ -34,7 +36,7 @@ function EditorPanel() {
       <Tabs className="w-100 mt-3" defaultActiveKey="editor-include">
         <Tab
           eventKey="editor-include"
-          title="Include"
+          title={t("tab.include")}
           className="border border-secondary border-top-0"
           tabClassName="px-3"
         >
@@ -42,7 +44,7 @@ function EditorPanel() {
         </Tab>
         <Tab
           eventKey="editor-profile"
-          title="Output"
+          title={t("tab.output")}
           className="border border-secondary border-top-0"
           tabClassName="px-3"
         >
@@ -50,7 +52,7 @@ function EditorPanel() {
         </Tab>
         <Tab
           eventKey="editor-embeds"
-          title="Embeds"
+          title={t("tab.embeds")}
           className="border border-secondary border-top-0"
           tabClassName="px-3"
         >
@@ -58,7 +60,7 @@ function EditorPanel() {
         </Tab>
         <Tab
           eventKey="editor-network"
-          title="Network"
+          title={t("tab.network")}
           className="border border-secondary border-top-0"
           tabClassName="px-3"
         >
@@ -66,7 +68,7 @@ function EditorPanel() {
         </Tab>
         <Tab
           eventKey="editor-logging"
-          title="Logging"
+          title={t("tab.logging")}
           className="border border-secondary border-top-0"
           tabClassName="px-3"
         >
@@ -74,7 +76,7 @@ function EditorPanel() {
         </Tab>
         <Tab
           eventKey="editor-other"
-          title="Other"
+          title={t("tab.other")}
           className="border border-secondary border-top-0 py-1"
           tabClassName="px-3"
         >

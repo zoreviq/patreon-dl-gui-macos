@@ -4,6 +4,7 @@ import TextInputRow from "./components/TextInputRow";
 import { Button, Card, Container, Stack } from "react-bootstrap";
 import { useCallback, useMemo } from "react";
 import _ from "lodash";
+import { useLanguage } from "../../../common/ui/contexts/LanguageProvider";
 
 interface EmbedDownloaderListState {
   entries: UIConfig["embed.downloader.others"]["entries"];
@@ -43,6 +44,7 @@ function EmbedDownloaderListRow(props: {
 }) {
   const { index, entry } = props;
   const { provider, exec } = entry;
+  const { t } = useLanguage();
 
   return (
     <Stack
@@ -61,8 +63,8 @@ function EmbedDownloaderListRow(props: {
                 entries[index].provider = inputValue;
                 return entries;
               }}
-              label="Provider"
-              helpTooltip="The provider of the embedded content."
+              label={t("embeds.provider")}
+              helpTooltip={t("embeds.providerTooltip")}
               helpHasMoreInfo
             />
             <TextInputRow
@@ -73,9 +75,9 @@ function EmbedDownloaderListRow(props: {
                 entries[index].exec = inputValue;
                 return entries;
               }}
-              label="Command"
+              label={t("embeds.command")}
               insertables={EXEC_INSERTABLES}
-              helpTooltip="The command to download the embedded content."
+              helpTooltip={t("embeds.commandTooltip")}
               helpHasMoreInfo
             />
           </Container>
@@ -86,8 +88,8 @@ function EmbedDownloaderListRow(props: {
         className="text-danger px-0"
         size="sm"
         onClick={() => props.delete(index)}
-        title="Delete this entry"
-        aria-label="Delete entry"
+        title={t("embeds.deleteEntry")}
+        aria-label={t("embeds.deleteEntry")}
       >
         <span className="material-symbols-outlined">delete</span>
       </Button>
@@ -97,6 +99,7 @@ function EmbedDownloaderListRow(props: {
 
 function EmbedDownloaderList() {
   const { config, setConfigValue } = useConfig();
+  const { t } = useLanguage();
   const state = getEmbedDownloaderListState(config);
 
   const addRow = useCallback(() => {
@@ -130,18 +133,18 @@ function EmbedDownloaderList() {
               className="text-center text-muted my-5"
               style={{ userSelect: "none" }}
             >
-              No custom embed downloaders configured.
+              {t("embeds.noneConfigured")}
             </div>
           : null}
         </Container>
         <Container fluid className="d-flex justify-content-center mb-2">
           <Button className="d-flex align-items-center" onClick={addRow}>
-            <span className="material-icons me-1">add</span> Add
+            <span className="material-icons me-1">add</span> {t("common.add")}
           </Button>
         </Container>
       </>
     );
-  }, [state.entries, addRow, deleteRow]);
+  }, [state.entries, addRow, deleteRow, t]);
 }
 
 export default EmbedDownloaderList;

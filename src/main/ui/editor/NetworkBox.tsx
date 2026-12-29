@@ -7,6 +7,7 @@ import _ from "lodash";
 import CheckboxRow from "./components/CheckboxRow";
 import { useEditor } from "../contexts/EditorContextProvider";
 import { showToast } from "../helpers/Toast";
+import { useLanguage } from "../../../common/ui/contexts/LanguageProvider";
 
 interface NetworkBoxState {
   request: UIConfig["request"];
@@ -29,6 +30,7 @@ function getNetworkBoxState(config: UIConfig): NetworkBoxState {
 function NetworkBox() {
   const { config, setConfigValue } = useConfig();
   const { activeEditor } = useEditor();
+  const { t } = useLanguage();
   const state = getNetworkBoxState(config);
   const [showProxyNotice, setShowProxyNotice] = useState(false);
 
@@ -42,9 +44,9 @@ function NetworkBox() {
               config.request["proxy.reject.unauthorized.tls"]
           });
           setShowProxyNotice(false);
-          showToast("success", "Proxy settings applied");
+          showToast("success", t("network.proxyApplied"));
         } else {
-          showToast("error", `Failed to apply proxy settings: ${result.error}`);
+          showToast("error", t("network.proxyApplyFailed", { error: result.error }));
         }
       })
     ];
@@ -52,7 +54,7 @@ function NetworkBox() {
     return () => {
       removeListenerCallbacks.forEach((cb) => cb());
     };
-  }, [config]);
+  }, [config, t]);
 
   const applyProxySettings = useCallback(async () => {
     if (!activeEditor) {
@@ -95,40 +97,40 @@ function NetworkBox() {
         variant="underline"
         className="mb-2 py-1 px-3"
       >
-        <Tab className="pb-2" eventKey="network-requests" title="Requests">
+        <Tab className="pb-2" eventKey="network-requests" title={t("network.requests")}>
           <Container fluid>
             <TextInputRow
               type="number"
               config={["request", "max.retries"]}
-              label="Max retries"
-              helpTooltip="Maximum number of retries if a request or download fails."
+              label={t("network.maxRetries")}
+              helpTooltip={t("network.maxRetriesTooltip")}
               ariaLabel="Maximum number of retries"
             />
             <TextInputRow
               type="number"
               config={["request", "max.concurrent"]}
-              label="Max concurrent downloads"
-              helpTooltip="Maximum number of concurrent downloads."
+              label={t("network.maxConcurrent")}
+              helpTooltip={t("network.maxConcurrentTooltip")}
               ariaLabel="Maximum concurrent downloads"
             />
             <TextInputRow
               type="number"
               config={["request", "min.time"]}
-              label="Min time between requests"
-              helpTooltip="Minimum time to wait between starting requests / downloads (milliseconds)."
+              label={t("network.minTime")}
+              helpTooltip={t("network.minTimeTooltip")}
               ariaLabel="Minimum time between requests"
             />
           </Container>
         </Tab>
 
-        <Tab className="pb-2" eventKey="network-proxy" title="Proxy">
+        <Tab className="pb-2" eventKey="network-proxy" title={t("network.proxy")}>
           <Collapse in={showProxyNotice}>
             <Container fluid className="mb-3">
               <div className="border border-info p-2">
-                <span>Proxy settings changed.</span>
+                <span>{t("network.proxyChanged")}</span>
                 <span className="flex-grow-1 text-align-right ps-2">
                   <a href="#" onClick={applyProxySettings}>
-                    Apply
+                    {t("common.apply")}
                   </a>
                 </span>
               </div>
@@ -137,16 +139,16 @@ function NetworkBox() {
           <Container fluid>
             <TextInputRow
               config={["request", "proxy.url"]}
-              label="Proxy URL"
+              label={t("network.proxyUrl")}
               onChange={refreshProxyNoticeVisibility}
-              helpTooltip="URL of proxy server"
+              helpTooltip={t("network.proxyUrlTooltip")}
               helpHasMoreInfo
             />
             <CheckboxRow
               config={["request", "proxy.reject.unauthorized.tls"]}
-              label="Reject unauthorized TLS"
+              label={t("network.rejectUnauthorized")}
               onChange={refreshProxyNoticeVisibility}
-              helpTooltip="Reject servers with invalid certificates"
+              helpTooltip={t("network.rejectUnauthorizedTooltip")}
               helpHasMoreInfo
             />
           </Container>
@@ -157,7 +159,8 @@ function NetworkBox() {
     state,
     showProxyNotice,
     applyProxySettings,
-    refreshProxyNoticeVisibility
+    refreshProxyNoticeVisibility,
+    t
   ]);
 }
 

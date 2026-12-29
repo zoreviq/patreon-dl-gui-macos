@@ -1,5 +1,7 @@
 import { dialog } from "electron";
 import type { MainProcessConstructor } from "../MainProcess";
+import { getLanguage } from "../../common/config/LanguageSettings";
+import { translate } from "../../common/i18n";
 
 export function EditorEventSupportMixin<TBase extends MainProcessConstructor>(
   Base: TBase
@@ -22,10 +24,16 @@ export function EditorEventSupportMixin<TBase extends MainProcessConstructor>(
 
         this.handle("closeEditor", async (editor) => {
           if (editor.modified) {
+            const lang = getLanguage();
             const dialogOpts = {
-              title: "Confirm",
-              message: `"${editor.name}" has been modified. Discard changes?`,
-              buttons: ["Cancel", "Discard"],
+              title: translate(lang, "dialog.confirm"),
+              message: translate(lang, "dialog.discardOneFile", {
+                name: editor.name
+              }),
+              buttons: [
+                translate(lang, "common.cancel"),
+                translate(lang, "dialog.discard")
+              ],
               cancelId: 0,
               defaultId: 1
             };

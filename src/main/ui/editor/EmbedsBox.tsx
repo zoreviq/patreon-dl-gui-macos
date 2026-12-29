@@ -10,6 +10,7 @@ import CheckboxRow from "./components/CheckboxRow";
 import { useCommands } from "../contexts/CommandsProvider";
 import { useEditor } from "../contexts/EditorContextProvider";
 import EmbedDownloaderList from "./EmbedDownloaderList";
+import { useLanguage } from "../../../common/ui/contexts/LanguageProvider";
 
 interface EmbedsBoxState {
   embedDownloaderYouTube: UIConfig["embed.downloader.youtube"];
@@ -50,6 +51,7 @@ function EmbedsBox() {
   const { config } = useConfig();
   const { youtubeConnectionStatus } = useEditor();
   const { configureYouTube } = useCommands();
+  const { t } = useLanguage();
   const state = getEmbedsBoxState(config);
 
   const ytConnectionStatusEl = useMemo(() => {
@@ -60,10 +62,10 @@ function EmbedsBox() {
     let label: string;
     let icon: { className: string; style?: CSSProperties; symbol: string };
     if (youtubeConnectionStatus.isConnected) {
-      label = "Connected";
+      label = t("embeds.connected");
       icon = { className: "text-success", symbol: "check_circle" };
     } else {
-      label = "Not connected";
+      label = t("embeds.notConnected");
       icon = {
         className: "text-danger",
         style: { position: "relative", top: "0.05rem" },
@@ -92,8 +94,8 @@ function EmbedsBox() {
           className="ms-2"
           style={{ borderTopLeftRadius: "0", borderBottomLeftRadius: "0" }}
           onClick={configureYouTube}
-          title="Open YouTube Configurator"
-          aria-label="Open YouTube Configurator"
+          title={t("embeds.openYouTubeConfig")}
+          aria-label={t("embeds.openYouTubeConfig")}
         >
           <span
             className="material-symbols-outlined"
@@ -104,7 +106,7 @@ function EmbedsBox() {
         </Button>
       </div>
     );
-  }, [youtubeConnectionStatus]);
+  }, [youtubeConnectionStatus, t]);
 
   return useMemo(() => {
     const {
@@ -126,17 +128,17 @@ function EmbedsBox() {
           <Container fluid>
             <SelectRow
               config={["embed.downloader.youtube", "type"]}
-              label="Download method"
+              label={t("embeds.downloadMethod")}
               options={[
-                { value: "default", label: "Use built-in downloader" },
-                { value: "custom", label: "Run external command" }
+                { value: "default", label: t("embeds.builtInDownloader") },
+                { value: "custom", label: t("embeds.externalCommand") }
               ]}
             />
             {embedDownloaderYouTube.type === "default" ?
               <CheckboxRow
                 config={["patreon.dl.gui", "connect.youtube"]}
-                label="Connect to YouTube account"
-                helpTooltip="If you have a YouTube Premium account, connecting to it allows you to download videos at higher qualities where available."
+                label={t("embeds.connectYouTube")}
+                helpTooltip={t("embeds.connectYouTubeTooltip")}
                 helpHasMoreInfo
                 appendElements={
                   ytConnectionStatusEl ? [ytConnectionStatusEl] : undefined
@@ -146,9 +148,9 @@ function EmbedsBox() {
             {embedDownloaderYouTube.type === "custom" ?
               <TextInputRow
                 config={["embed.downloader.youtube", "exec"]}
-                label="External command"
+                label={t("embeds.externalCommandLabel")}
                 insertables={EXEC_INSERTABLES}
-                helpTooltip="Command to download embedded YouTube videos."
+                helpTooltip={t("embeds.ytExternalTooltip")}
                 helpHasMoreInfo
               />
             : null}
@@ -158,15 +160,15 @@ function EmbedsBox() {
           <Container fluid>
             <SelectRow
               config={["embed.downloader.vimeo", "type"]}
-              label="Download method"
+              label={t("embeds.downloadMethod")}
               options={[
                 {
                   value: "helper",
-                  label: "Use helper script (requires yt-dlp)"
+                  label: t("embeds.useHelperScript")
                 },
-                { value: "custom", label: "Run external command" }
+                { value: "custom", label: t("embeds.externalCommand") }
               ]}
-              helpTooltip="Method to download embedded Vimeo videos."
+              helpTooltip={t("embeds.vimeoMethodTooltip")}
               helpHasMoreInfo
             />
             {embedDownloaderVimeo.type === "helper" ?
@@ -174,28 +176,28 @@ function EmbedsBox() {
                 <TextInputRow
                   type="file"
                   config={["embed.downloader.vimeo", "helper.ytdlp.path"]}
-                  label="Path to yt-dlp"
-                  helpTooltip="Path to yt-dlp executable."
+                  label={t("embeds.ytdlpPath")}
+                  helpTooltip={t("embeds.ytdlpPathTooltip")}
                   helpHasMoreInfo
                 />
                 <TextInputRow
                   config={["embed.downloader.vimeo", "helper.password"]}
-                  label="Private video password"
-                  helpTooltip="Password for protected Vimeo videos"
+                  label={t("embeds.privatePassword")}
+                  helpTooltip={t("embeds.vimeoPasswordTooltip")}
                 />
                 <TextInputRow
                   config={["embed.downloader.vimeo", "helper.ytdlp.args"]}
-                  label="yt-dlp args"
-                  helpTooltip="Command-line options to pass directly to yt-dlp"
+                  label={t("embeds.ytdlpArgs")}
+                  helpTooltip={t("embeds.ytdlpArgsTooltip")}
                 />
               </>
             : null}
             {embedDownloaderVimeo.type === "custom" ?
               <TextInputRow
                 config={["embed.downloader.vimeo", "exec"]}
-                label="External command"
+                label={t("embeds.externalCommandLabel")}
                 insertables={EXEC_INSERTABLES}
-                helpTooltip="Command to download embedded Vimeo videos."
+                helpTooltip={t("embeds.vimeoExternalTooltip")}
                 helpHasMoreInfo
               />
             : null}
@@ -209,15 +211,15 @@ function EmbedsBox() {
           <Container fluid>
             <SelectRow
               config={["embed.downloader.sproutvideo", "type"]}
-              label="Download method"
+              label={t("embeds.downloadMethod")}
               options={[
                 {
                   value: "helper",
-                  label: "Use helper script (requires yt-dlp)"
+                  label: t("embeds.useHelperScript")
                 },
-                { value: "custom", label: "Run external command" }
+                { value: "custom", label: t("embeds.externalCommand") }
               ]}
-              helpTooltip="Method to download embedded SproutVideo videos."
+              helpTooltip={t("embeds.sproutMethodTooltip")}
               helpHasMoreInfo
             />
             {embedDownloaderSproutVideo.type === "helper" ?
@@ -225,39 +227,39 @@ function EmbedsBox() {
                 <TextInputRow
                   type="file"
                   config={["embed.downloader.sproutvideo", "helper.ytdlp.path"]}
-                  label="Path to yt-dlp"
-                  helpTooltip="Path to yt-dlp executable."
+                  label={t("embeds.ytdlpPath")}
+                  helpTooltip={t("embeds.ytdlpPathTooltip")}
                   helpHasMoreInfo
                 />
                 <TextInputRow
                   config={["embed.downloader.sproutvideo", "helper.password"]}
-                  label="Private video password"
-                  helpTooltip="Password for protected SproutVideo videos"
+                  label={t("embeds.privatePassword")}
+                  helpTooltip={t("embeds.sproutPasswordTooltip")}
                 />
                 <TextInputRow
                   config={["embed.downloader.sproutvideo", "helper.ytdlp.args"]}
-                  label="yt-dlp args"
-                  helpTooltip="Command-line options to pass directly to yt-dlp"
+                  label={t("embeds.ytdlpArgs")}
+                  helpTooltip={t("embeds.ytdlpArgsTooltip")}
                 />
               </>
             : null}
             {embedDownloaderSproutVideo.type === "custom" ?
               <TextInputRow
                 config={["embed.downloader.sproutvideo", "exec"]}
-                label="External command"
+                label={t("embeds.externalCommandLabel")}
                 insertables={EXEC_INSERTABLES}
-                helpTooltip="Command to download embedded SproutVideo videos."
+                helpTooltip={t("embeds.sproutExternalTooltip")}
                 helpHasMoreInfo
               />
             : null}
           </Container>
         </Tab>
-        <Tab className="pb-2" eventKey="embed-downloader-others" title="Others">
+        <Tab className="pb-2" eventKey="embed-downloader-others" title={t("embeds.others")}>
           <EmbedDownloaderList />
         </Tab>
       </Tabs>
     );
-  }, [state, ytConnectionStatusEl]);
+  }, [state, ytConnectionStatusEl, t]);
 }
 
 export default EmbedsBox;

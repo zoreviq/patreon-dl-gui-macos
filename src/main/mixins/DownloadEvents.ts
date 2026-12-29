@@ -6,6 +6,8 @@ import ObjectHelper from "../util/ObjectHelper";
 import { dialog } from "electron";
 import _ from "lodash";
 import { getErrorString } from "../../common/util/Misc";
+import { getLanguage } from "../../common/config/LanguageSettings";
+import { translate } from "../../common/i18n";
 
 export function DownloadEventSupportMixin<TBase extends MainProcessConstructor>(
   Base: TBase
@@ -115,7 +117,11 @@ export function DownloadEventSupportMixin<TBase extends MainProcessConstructor>(
       downloader: DownloaderBundle | null
     ): downloader is DownloaderBundle {
       if (!downloader) {
-        dialog.showErrorBox("Error", "Downloader instance been destroyed.");
+        const lang = getLanguage();
+        dialog.showErrorBox(
+          translate(lang, "common.error"),
+          translate(lang, "dialog.downloaderDestroyed")
+        );
         return false;
       }
       return true;
@@ -185,15 +191,15 @@ export function DownloadEventSupportMixin<TBase extends MainProcessConstructor>(
         !ytExternalDownloader &&
         !isDenoInstalled(config.pathToDeno || undefined).installed
       ) {
+        const lang = getLanguage();
         const result = await dialog.showMessageBox(this.win, {
           type: "warning",
-          buttons: ["Got it"],
-          checkboxLabel: "Do not show me again for the rest of this session",
+          buttons: [translate(lang, "dialog.gotIt")],
+          checkboxLabel: translate(lang, "dialog.dontShowAgainSession"),
           defaultId: 0,
-          title: "Warning",
-          message: `Deno not found`,
-          detail:
-            'Deno (https://deno.com) is not found on this system. For embedded YouTube videos, the downloader needs to run code obtained from YouTube / Google servers. Without Deno, such code will be executed without sandboxing. Running un-sandboxed code exposes your system to potential security vulnerabilities, including unauthorized access, data corruption, or malicious operations. If you do have Deno installed, you may specify its path manually in the "Other" tab. Otherwise, procceed at your own discretion.'
+          title: translate(lang, "common.warning"),
+          message: translate(lang, "dialog.denoNotFoundTitle"),
+          detail: translate(lang, "dialog.denoNotFoundDetail")
         });
         if (result.checkboxChecked) {
           this.#showDenoMissingWarning = false;

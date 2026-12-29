@@ -4,6 +4,8 @@ import type { UIConfig, UIConfigSection } from "./UIConfig";
 import type { SaveFileConfigResult } from "./MainEvents";
 import type { WebBrowserSettings } from "../config/WebBrowserSettings";
 import type { FSChooserResult } from "../../common/util/FS";
+import type { ToolName, ToolStatus } from "../util/ToolManager";
+import type { AppLanguage } from "../../common/i18n/types";
 
 export type MainProcessInvocableMethod =
   | "getEditorPanelWidth"
@@ -33,7 +35,15 @@ export type MainProcessInvocableMethod =
   | "disconnectYouTube"
   | "requestWebBrowserSettings"
   | "saveWebBrowserSettings"
-  | "clearSessionData";
+  | "clearSessionData"
+  | "manageExternalTools"
+  | "getExternalToolStatuses"
+  | "downloadExternalTool"
+  | "removeExternalTool"
+  | "openServerConsole"
+  | "openThirdPartyLicenses"
+  | "getLanguage"
+  | "setLanguage";
 
 export type MainProcessInvocableMethodHandler<
   M extends MainProcessInvocableMethod
@@ -70,6 +80,14 @@ export type MainProcessInvocableMethodHandler<
   : M extends "saveWebBrowserSettings" ?
     (settings: WebBrowserSettings) => Promise<void>
   : M extends "clearSessionData" ? () => void
+  : M extends "manageExternalTools" ? () => void
+  : M extends "getExternalToolStatuses" ? () => Promise<ToolStatus[]>
+  : M extends "downloadExternalTool" ? (name: ToolName) => Promise<ToolStatus>
+  : M extends "removeExternalTool" ? (name: ToolName) => Promise<ToolStatus>
+  : M extends "openServerConsole" ? () => void
+  : M extends "openThirdPartyLicenses" ? () => Promise<void>
+  : M extends "getLanguage" ? () => AppLanguage
+  : M extends "setLanguage" ? (language: AppLanguage) => AppLanguage
   : never;
 
 export type CloseEditorResult =

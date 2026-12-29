@@ -1,5 +1,6 @@
 import { Modal } from "react-bootstrap";
 import type { ServerListEntry } from "../../types/Server";
+import { useLanguage } from "../../../common/ui/contexts/LanguageProvider";
 
 export interface ServerErrorModalProps {
   serverListEntry: ServerListEntry & { status: "error" };
@@ -12,15 +13,16 @@ function ServerErrorModal({
   show,
   onClose
 }: ServerErrorModalProps) {
+  const { t } = useLanguage();
   let headerTitle, messageTitle;
   switch (entry.action) {
     case "start":
-      headerTitle = "Failed to start server";
-      messageTitle = "The start process returned the following error:";
+      headerTitle = t("server.errStartTitle");
+      messageTitle = t("server.errStartMsg");
       break;
     case "stop":
-      headerTitle = "Failed to top server";
-      messageTitle = "The stop process returned the following error:";
+      headerTitle = t("server.errStopTitle");
+      messageTitle = t("server.errStopMsg");
       break;
   }
   return (

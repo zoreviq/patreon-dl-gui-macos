@@ -1,0 +1,88 @@
+name: macOS Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-macos:
+    name: macOS (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            runner: macos-15
+          - arch: x64
+            runner: macos-15-intel
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build macOS app, ZIP, and DMG
+        run: npm run make
+
+      - name: Stage release artifacts
+        run: |
+          mkdir -p dist
+          find out/make -maxdepth 4 \( -name "*.dmg" -o -name "*.zip" \) -exec cp {} dist/ \;
+          ls -lh dist/
+
+      - name: Upload artifact (${{ matrix.arch }})
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-${{ matrix.arch }}
+          path: dist/*
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    needs: build-macos
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Verify artifacts
+        run: ls -lh dist/
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          fail_on_unmatched_files: true
+          body: |
+            Unofficial macOS adaptation of [patrickkfkan/patreon-dl-gui](https://github.com/patrickkfkan/patreon-dl-gui) (MIT License).
+            Source, documentation & license notices: [zoreviq/patreon-dl-gui-macos](https://github.com/zoreviq/patreon-dl-gui-macos) (`LICENSE`, `NOTICE`, `THIRD_PARTY_LICENSES.md`).
+
+            ### Downloads / 下载
+            - **Apple Silicon (M1 / M2 / M3 / M4)**: `*-arm64.dmg` / `*-arm64-*.zip`
+            - **Intel Mac**: `*-x64.dmg` / `*-x64-*.zip`
+
+            ### First Launch (Gatekeeper / 首次打开提示)
+            If macOS reports the app cannot be verified (unsigned build), move it to **Applications**, try opening once, then go to **System Settings → Privacy & Security → Open Anyway**, or run:
+            ```bash
+            xattr -cr /Applications/patreon-dl-gui.app
+            ```
+
+            See [README.md](https://github.com/zoreviq/patreon-dl-gui-macos/blob/main/README.md) / [README.zh-CN.md](https://github.com/zoreviq/patreon-dl-gui-macos/blob/main/README.zh-CN.md) for full usage instructions.

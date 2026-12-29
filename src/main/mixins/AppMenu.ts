@@ -1,6 +1,8 @@
-import { Menu } from "electron";
+import { app, Menu } from "electron";
 import type { MainProcessConstructor } from "../MainProcess";
 import RecentDocuments from "../util/RecentDocuments";
+import { getLanguage, saveLanguage } from "../../common/config/LanguageSettings";
+import { translate } from "../../common/i18n";
 
 export interface AppMenuOptions {
   enabled?: {
@@ -19,6 +21,15 @@ export function AppMenuSupportMixin<TBase extends MainProcessConstructor>(
 
     setAppMenu(options?: AppMenuOptions) {
       options = options || this.#currentAppMenuOptions;
+      const lang = getLanguage();
+      const t = (key: Parameters<typeof translate>[1], params?: Record<string, string | number>) =>
+        translate(lang, key, params);
+      const switchLanguage = (next: "en" | "zh-CN") => {
+        const saved = saveLanguage(next);
+        this.setAppMenu(options);
+        this.emitRendererEvent(this.win.editorView, "languageChanged", saved);
+        this.emitRendererEvent(this.win.modalView, "languageChanged", saved);
+      };
       const recentDocuments = RecentDocuments.list();
       const recentDocumentMenuItems =
         recentDocuments.map<Electron.MenuItemConstructorOptions>((doc) => ({
@@ -31,7 +42,7 @@ export function AppMenuSupportMixin<TBase extends MainProcessConstructor>(
             type: "separator"
           },
           {
-            label: "Clear Recent",
+            label: t("menu.clearRecent"),
             click: () => {
               RecentDocuments.clear();
               this.setAppMenu();
@@ -46,110 +57,188 @@ export function AppMenuSupportMixin<TBase extends MainProcessConstructor>(
           }
         );
       }
-      Menu.setApplicationMenu(
-        Menu.buildFromTemplate([
-          {
-            label: "&File",
-            submenu: [
-              {
-                label: "&New",
-                accelerator: "CommandOrControl+N",
-                click: () => this.execUICommand("createEditor")
-              },
-              {
-                label: "&Open",
-                accelerator: "CommandOrControl+O",
-                click: () => this.execUICommand("openFile")
-              },
-              {
-                label: "Open Recent",
-                visible: recentDocumentMenuItems.length > 0,
-                submenu: recentDocumentMenuItems
-              },
-              {
-                label: "&Save",
-                accelerator: "CommandOrControl+S",
-                enabled: options?.enabled?.save ?? true,
-                click: () => this.execUICommand("save")
-              },
-              {
-                label: "Save &As...",
-                enabled: options?.enabled?.saveAs ?? true,
-                click: () => this.execUICommand("saveAs")
-              },
-              {
-                type: "separator"
-              },
-              {
-                label: "Pre&view",
-                accelerator: "CommandOrControl+Shift+P",
-                enabled: options?.enabled?.preview ?? true,
-                click: () => this.execUICommand("preview")
-              },
-              {
-                type: "separator"
-              },
-              {
-                label: "Default Settings",
-                submenu: [
-                  {
-                    label: "Save Current Settings as Default",
-                    click: () => this.execUICommand("saveCurrentConfigAsDefault")
-                  },
-                  {
-                    label: "Reset",
-                    click: () => this.execUICommand("resetDefaultConfig")
-                  }
-                ]
-              },
-              {
-                type: "separator"
-              },
-              {
-                label: "E&xit",
-                click: () => this.end()
-              }
-            ]
-          },
-          {
-            label: "&Run",
-            submenu: [
-              {
-                label: "Start &Download",
-                accelerator: "F5",
-                enabled: options?.enabled?.startDownload ?? true,
-                click: () => this.execUICommand("startDownload")
-              },
-              {
-                label: "YouTube Configurator",
-                click: () => this.execUICommand("configureYouTube")
-              }
-            ]
-          },
-          {
-            label: "&Help",
-            submenu: [
-              {
-                type: "checkbox",
-                label: "Show Help &Icons",
-                checked: false,
-                click: (e) => {
-                  this.execUICommand("showHelpIcons", e.checked);
+      const isMac = process.platform === "darwin";
+      const template: Electron.MenuItemConstructorOptions[] = [
+        ...(isMac ?
+          [
+            {
+              label: app.name,
+              submenu: [
+                {
+                  label: t("menu.aboutApp", { appName: app.name }),
+                  click: () => this.execUICommand("showAbout")
+                },
+                { type: "separator" },
+                { role: "services" },
+                { type: "separator" },
+                { role: "hide" },
+                { role: "hideOthers" },
+                { role: "unhide" },
+                { type: "separator" },
+                {
+                  label: t("menu.quitApp", { appName: app.name }),
+                  accelerator: "Command+Q",
+                  click: () => this.end()
                 }
-              },
-              {
-                type: "separator"
-              },
-              {
-                label: "About",
-                click: () => {
-                  this.execUICommand("showAbout");
+              ] as Electron.MenuItemConstructorOptions[]
+            }
+          ]
+        : []),
+        {
+          label: t("menu.file"),
+          submenu: [
+            {
+              label: t("menu.new"),
+              accelerator: "CommandOrControl+N",
+              click: () => this.execUICommand("createEditor")
+            },
+            {
+              label: t("menu.open"),
+              accelerator: "CommandOrControl+O",
+              click: () => this.execUICommand("openFile")
+            },
+            {
+              label: t("menu.openRecent"),
+              visible: recentDocumentMenuItems.length > 0,
+              submenu: recentDocumentMenuItems
+            },
+            {
+              label: t("menu.save"),
+              accelerator: "CommandOrControl+S",
+              enabled: options?.enabled?.save ?? true,
+              click: () => this.execUICommand("save")
+            },
+            {
+              label: t("menu.saveAs"),
+              enabled: options?.enabled?.saveAs ?? true,
+              click: () => this.execUICommand("saveAs")
+            },
+            {
+              type: "separator"
+            },
+            {
+              label: t("menu.preview"),
+              accelerator: "CommandOrControl+Shift+P",
+              enabled: options?.enabled?.preview ?? true,
+              click: () => this.execUICommand("preview")
+            },
+            {
+              type: "separator"
+            },
+            {
+              label: t("menu.defaultSettings"),
+              submenu: [
+                {
+                  label: t("menu.saveDefaultSettings"),
+                  click: () => this.execUICommand("saveCurrentConfigAsDefault")
+                },
+                {
+                  label: t("menu.resetDefaultSettings"),
+                  click: () => this.execUICommand("resetDefaultConfig")
                 }
+              ]
+            },
+            ...(!isMac ?
+              [
+                { type: "separator" as const },
+                {
+                  label: t("menu.exit"),
+                  click: () => this.end()
+                }
+              ]
+            : [])
+          ]
+        },
+        {
+          label: t("menu.edit"),
+          submenu: [
+            { role: "undo" },
+            { role: "redo" },
+            { type: "separator" },
+            { role: "cut" },
+            { role: "copy" },
+            { role: "paste" },
+            { role: "selectAll" }
+          ]
+        },
+        {
+          label: t("menu.run"),
+          submenu: [
+            {
+              label: t("menu.startDownload"),
+              accelerator: "F5",
+              enabled: options?.enabled?.startDownload ?? true,
+              click: () => this.execUICommand("startDownload")
+            },
+            {
+              label: t("menu.youtubeConfigurator"),
+              click: () => this.execUICommand("configureYouTube")
+            },
+            { type: "separator" },
+            {
+              label: t("menu.manageExternalTools"),
+              click: () => this.execUICommand("manageExternalTools")
+            },
+            {
+              label: t("menu.openServerConsole"),
+              click: () => this.execUICommand("openServerConsole")
+            }
+          ]
+        },
+        {
+          label: t("menu.language"),
+          submenu: [
+            {
+              type: "radio",
+              label: "简体中文",
+              checked: lang === "zh-CN",
+              click: () => switchLanguage("zh-CN")
+            },
+            {
+              type: "radio",
+              label: "English",
+              checked: lang === "en",
+              click: () => switchLanguage("en")
+            }
+          ]
+        },
+        ...(isMac ?
+          [
+            {
+              label: t("menu.window"),
+              submenu: [
+                { role: "minimize" },
+                { role: "zoom" },
+                { type: "separator" },
+                { role: "close" }
+              ] as Electron.MenuItemConstructorOptions[]
+            }
+          ]
+        : []),
+        {
+          label: t("menu.help"),
+          submenu: [
+            {
+              type: "checkbox",
+              label: t("menu.showHelpIcons"),
+              checked: false,
+              click: (e) => {
+                this.execUICommand("showHelpIcons", e.checked);
               }
-            ]
-          }
-        ])
-      );
+            },
+            {
+              type: "separator"
+            },
+            {
+              label: t("menu.about"),
+              click: () => {
+                this.execUICommand("showAbout");
+              }
+            }
+          ]
+        }
+      ];
+      Menu.setApplicationMenu(Menu.buildFromTemplate(template));
       this.#currentAppMenuOptions = options;
     }
   };
