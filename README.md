@@ -45,6 +45,11 @@ Because these community builds are not notarized with a paid Apple Developer acc
 6. **Start downloading**: Click the **Play** button in the toolbar (or press `F5`).
 7. **Browse offline**: Open **`Run → Open Server Console (Browse Downloads)`**, add your download directory, click **Start**, and open the local URL shown in the table to browse downloaded content in your browser.
 
+> **Using with the CLI (Optional)**: If you prefer running downloads from the terminal, scripts, or scheduled jobs, you can use this app as a visual config generator—configure your target, cookie, filters, and naming rules in the GUI, export a `.conf` file via **`File → Save`** / **`Save As`** (or click **`Preview`** to copy the config), and pass it directly to the official [patreon-dl](https://github.com/patrickkfkan/patreon-dl) CLI:
+> ```bash
+> npx patreon-dl -c /path/to/your-config.conf
+> ```
+
 ---
 
 ## Features & macOS Improvements
