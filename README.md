@@ -51,18 +51,6 @@ Because these community builds are not notarized with a paid Apple Developer acc
 
 ---
 
-## Features & macOS Improvements
-
-- **Built-in Browser Login & Auto-Capture**: Log in to Patreon inside the app window. Navigating to a creator page (`/cw/`, `/c/`, etc.), single post, collection, shop page, or custom domain automatically captures both the target URL and cookies (updated for Patreon's latest page layout)—no manual cookie copying or terminal commands required.
-- **Bilingual UI (English / 简体中文)**: Automatically follows your macOS system language on first launch. Switch instantly anytime via **`Language / 语言`** in the top menu bar or the **`中文 / EN`** button in the toolbar (covers menus, toolbars, all configuration tabs, modals, native macOS dialogs, and the Server Console).
-- **Per-Post Folders & 3-Level Custom Naming**: Organizes downloads by creator → post/product → media type by default, with visual templates (`Campaign directory`, `Content directory`, `Media file`) and duplicate-handling policies (`Skip`, `Overwrite`, `Save as copy`, `Save as copy if newer`).
-- **Flexible Filtering & Stop Conditions**: Filter by subscription tier, media type, filename globs, and publish date range (`Include → Posts/Products → Published`), plus status caching and stop conditions (e.g., stop automatically when encountering previously downloaded posts or out-of-range dates).
-- **In-App External Tools Manager**: Open **`Run → Manage External Tools...`** to auto-detect Homebrew / system `PATH` binaries or download official macOS builds of **FFmpeg** (Patreon videos), **yt-dlp** (Vimeo / SproutVideo embeds), and **Deno** (optional YouTube sandbox) on demand. Keeps the installer compact while downloading tools only when needed.
-- **Offline Browsing Server Console**: Launch **`Run → Open Server Console (Browse Downloads)`** directly from the menu bar to browse downloaded posts, collections, tags, and search results in your web browser—no CLI needed.
-- **Native macOS Experience**: Includes proper `App`, `Edit` (`Cmd+C/V/X/A`), `Window`, and `Cmd+Q` menus, and a multi-resolution Retina `.icns` icon.
-
----
-
 ## Building from Source
 
 ### Prerequisites
@@ -84,6 +72,18 @@ npm run start
 # Build macOS .app, .zip, and .dmg (output in out/make/)
 npm run make
 ```
+
+---
+
+## Features & macOS Improvements
+
+- **Built-in Browser Login & Auto-Capture**: Log in to Patreon inside the app window. Navigating to a creator page (`/cw/`, `/c/`, etc.), single post, collection, shop page, or custom domain automatically captures both the target URL and cookies (updated for Patreon's latest page layout)—no manual cookie copying or terminal commands required.
+- **Bilingual UI (English / 简体中文)**: Automatically follows your macOS system language on first launch. Switch instantly anytime via **`Language / 语言`** in the top menu bar or the **`中文 / EN`** button in the toolbar (covers menus, toolbars, all configuration tabs, modals, native macOS dialogs, and the Server Console).
+- **Per-Post Folders & 3-Level Custom Naming**: Organizes downloads by creator → post/product → media type by default, with visual templates (`Campaign directory`, `Content directory`, `Media file`) and duplicate-handling policies (`Skip`, `Overwrite`, `Save as copy`, `Save as copy if newer`).
+- **Flexible Filtering & Stop Conditions**: Filter by subscription tier, media type, filename globs, and publish date range (`Include → Posts/Products → Published`), plus status caching and stop conditions (e.g., stop automatically when encountering previously downloaded posts or out-of-range dates).
+- **In-App External Tools Manager**: Open **`Run → Manage External Tools...`** to auto-detect Homebrew / system `PATH` binaries or download official macOS builds of **FFmpeg** (Patreon videos), **yt-dlp** (Vimeo / SproutVideo embeds), and **Deno** (optional YouTube sandbox) on demand. Keeps the installer compact while downloading tools only when needed.
+- **Offline Browsing Server Console**: Launch **`Run → Open Server Console (Browse Downloads)`** directly from the menu bar to browse downloaded posts, collections, tags, and search results in your web browser—no CLI needed.
+- **Native macOS Experience**: Includes proper `App`, `Edit` (`Cmd+C/V/X/A`), `Window`, and `Cmd+Q` menus, and a multi-resolution Retina `.icns` icon.
 
 ---
 
