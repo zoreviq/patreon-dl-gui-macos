@@ -2,7 +2,7 @@
 
 **English** | [简体中文](./README.zh-CN.md)
 
-An **unofficial macOS adaptation** of [patrickkfkan/patreon-dl-gui](https://github.com/patrickkfkan/patreon-dl-gui) (an Electron GUI for [patreon-dl](https://github.com/patrickkfkan/patreon-dl)), packaged as ready-to-use `.dmg` / `.zip` installers for both **Apple Silicon (M1–M4 / `arm64`)** and **Intel (`x64`)** Macs.
+An **unofficial macOS adaptation** of [patrickkfkan/patreon-dl-gui](https://github.com/patrickkfkan/patreon-dl-gui) (an Electron GUI for [patreon-dl](https://github.com/patrickkfkan/patreon-dl)), packaged as ready-to-use `.dmg` / `.zip` installers for both **Apple Silicon (M-series / `arm64`)** and **Intel (`x64`)** Macs.
 
 > **Disclaimer**: This is an unofficial community adaptation of `patrickkfkan/patreon-dl-gui` (MIT License). Please report macOS packaging, localization, or adaptation issues to [zoreviq/patreon-dl-gui-macos](https://github.com/zoreviq/patreon-dl-gui-macos/issues) instead of the upstream repository.
 >
@@ -10,24 +10,11 @@ An **unofficial macOS adaptation** of [patrickkfkan/patreon-dl-gui](https://gith
 
 ---
 
-## Features & macOS Improvements
-
-- **Built-in Browser Login & Auto-Capture**: Log in to Patreon inside the app window. Navigating to a creator page, single post, collection, or shop page automatically captures both the target URL and cookies—no manual cookie copying or terminal commands required.
-- **Fixed Target Auto-Capture**: Includes URL fallback parsing and `did-finish-load` handling for Patreon's Next.js streaming updates, supporting `/cw/<creator>`, `/c/<creator>`, `/<creator>`, `/posts/<slug-id>`, `/collection/<id>`, `/user?u=<id>`, shop pages, and custom domains.
-- **Bilingual UI (English / 简体中文)**: Automatically follows your macOS system language on first launch. Switch instantly anytime via **`Language / 语言`** in the top menu bar or the **`中文 / EN`** button in the toolbar (covers menus, toolbars, all configuration tabs, modals, native macOS dialogs, and the Server Console).
-- **Per-Post Folders & 3-Level Custom Naming**: Organizes downloads by creator → post/product → media type by default, with visual templates (`Campaign directory`, `Content directory`, `Media file`) and duplicate-handling policies (`Skip`, `Overwrite`, `Save as copy`, `Save as copy if newer`).
-- **Flexible Filtering & Stop Conditions**: Filter by subscription tier, media type, filename globs, and publish date range (`Include → Posts/Products → Published`), plus status caching and stop conditions (e.g., stop automatically when encountering previously downloaded posts or out-of-range dates).
-- **In-App External Tools Manager**: Open **`Run → Manage External Tools...`** to auto-detect Homebrew / system `PATH` binaries or download official macOS builds of **FFmpeg** (Patreon videos), **yt-dlp** (Vimeo / SproutVideo embeds), and **Deno** (optional YouTube sandbox) on demand. Keeps the `.dmg` compact and avoids bundling GPL FFmpeg binaries inside the installer.
-- **Offline Browsing Server Console**: Launch **`Run → Open Server Console (Browse Downloads)`** directly from the menu bar to browse downloaded posts, collections, tags, and search results in your web browser—no CLI needed.
-- **Native macOS Experience**: Includes proper `App`, `Edit` (`Cmd+C/V/X/A`), `Window`, and `Cmd+Q` menus, a multi-resolution Retina `.icns` icon, and automated dual-arch (`arm64` + `x64`) GitHub Actions releases.
-
----
-
 ## Download & Installation
 
 1. Go to [Releases](https://github.com/zoreviq/patreon-dl-gui-macos/releases) and download the installer for your Mac:
-   - **Apple Silicon (M1 / M2 / M3 / M4)**: `patreon-dl-gui-*-arm64.dmg` (or `*-arm64-*.zip`)
-   - **Intel Mac**: `patreon-dl-gui-*-x64.dmg` (or `*-x64-*.zip`)
+   - **Apple Silicon (M-series / `arm64`)**: `patreon-dl-gui-*-arm64.dmg` (or `*-arm64-*.zip`)
+   - **Intel Mac (`x64`)**: `patreon-dl-gui-*-x64.dmg` (or `*-x64-*.zip`)
 2. Open the `.dmg` and drag **patreon-dl-gui** into **Applications**.
 
 ### First Launch on macOS (Gatekeeper Notice)
@@ -57,6 +44,19 @@ Because these community builds are not notarized with a paid Apple Developer acc
    - Open **`Run → Manage External Tools...`** to auto-detect or one-click install **FFmpeg** (required for most Patreon videos), **yt-dlp** (for Vimeo / SproutVideo embeds), and **Deno** (optional sandbox for built-in YouTube downloads).
 6. **Start downloading**: Click the **Play** button in the toolbar (or press `F5`).
 7. **Browse offline**: Open **`Run → Open Server Console (Browse Downloads)`**, add your download directory, click **Start**, and open the local URL shown in the table to browse downloaded content in your browser.
+
+---
+
+## Features & macOS Improvements
+
+- **Built-in Browser Login & Auto-Capture**: Log in to Patreon inside the app window. Navigating to a creator page, single post, collection, or shop page automatically captures both the target URL and cookies—no manual cookie copying or terminal commands required.
+- **Fixed Target Auto-Capture**: Includes URL fallback parsing and `did-finish-load` handling for Patreon's Next.js streaming updates, supporting `/cw/<creator>`, `/c/<creator>`, `/<creator>`, `/posts/<slug-id>`, `/collection/<id>`, `/user?u=<id>`, shop pages, and custom domains.
+- **Bilingual UI (English / 简体中文)**: Automatically follows your macOS system language on first launch. Switch instantly anytime via **`Language / 语言`** in the top menu bar or the **`中文 / EN`** button in the toolbar (covers menus, toolbars, all configuration tabs, modals, native macOS dialogs, and the Server Console).
+- **Per-Post Folders & 3-Level Custom Naming**: Organizes downloads by creator → post/product → media type by default, with visual templates (`Campaign directory`, `Content directory`, `Media file`) and duplicate-handling policies (`Skip`, `Overwrite`, `Save as copy`, `Save as copy if newer`).
+- **Flexible Filtering & Stop Conditions**: Filter by subscription tier, media type, filename globs, and publish date range (`Include → Posts/Products → Published`), plus status caching and stop conditions (e.g., stop automatically when encountering previously downloaded posts or out-of-range dates).
+- **In-App External Tools Manager**: Open **`Run → Manage External Tools...`** to auto-detect Homebrew / system `PATH` binaries or download official macOS builds of **FFmpeg** (Patreon videos), **yt-dlp** (Vimeo / SproutVideo embeds), and **Deno** (optional YouTube sandbox) on demand. Keeps the `.dmg` compact and avoids bundling GPL FFmpeg binaries inside the installer.
+- **Offline Browsing Server Console**: Launch **`Run → Open Server Console (Browse Downloads)`** directly from the menu bar to browse downloaded posts, collections, tags, and search results in your web browser—no CLI needed.
+- **Native macOS Experience**: Includes proper `App`, `Edit` (`Cmd+C/V/X/A`), `Window`, and `Cmd+Q` menus, a multi-resolution Retina `.icns` icon, and automated dual-arch (`arm64` + `x64`) GitHub Actions releases.
 
 ---
 

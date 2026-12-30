@@ -2,7 +2,7 @@
 
 [English](./README.md) | **简体中文**
 
-这是一个基于 [patrickkfkan/patreon-dl-gui](https://github.com/patrickkfkan/patreon-dl-gui)（[patreon-dl](https://github.com/patrickkfkan/patreon-dl) 的 Electron 图形界面）制作的**非官方 macOS 适配版本**，提供开箱即用的 `.dmg` / `.zip` 安装包，同时支持 **Apple Silicon（M1–M4 / `arm64`）** 与 **Intel（`x64`）** Mac。
+这是一个基于 [patrickkfkan/patreon-dl-gui](https://github.com/patrickkfkan/patreon-dl-gui)（[patreon-dl](https://github.com/patrickkfkan/patreon-dl) 的 Electron 图形界面）制作的**非官方 macOS 适配版本**，提供开箱即用的 `.dmg` / `.zip` 安装包，同时支持 **Apple Silicon（M 系列芯片 / `arm64`）** 与 **Intel（`x64`）** Mac。
 
 > **免责声明**：本项目是基于 `patrickkfkan/patreon-dl-gui`（MIT 协议）制作的非官方社区适配版本。如遇 macOS 打包、汉化或适配问题，请在 [zoreviq/patreon-dl-gui-macos](https://github.com/zoreviq/patreon-dl-gui-macos/issues) 反馈，请勿直接打扰原项目作者。
 >
@@ -10,24 +10,11 @@
 
 ---
 
-## 功能特性与 macOS 改进
-
-- **内置浏览器登录与自动捕获**：直接在软件窗口内登录 Patreon，浏览到创作者主页、单篇帖子、合集或商店页面时自动识别下载目标和 Cookie，无需手动复制 Cookie 或敲命令行。
-- **修复自动捕获目标失败问题**：针对 Patreon 的 Next.js 流式页面改版补齐了 URL 兜底解析与 `did-finish-load` 监听，支持 `/cw/<creator>`、`/c/<creator>`、`/<creator>`、`/posts/<slug-id>`、`/collection/<id>`、`/user?u=<id>`、商店页面以及自定义域名。
-- **中英双语界面（English / 简体中文）**：首次启动自动跟随 macOS 系统语言，也可随时通过顶部菜单 **`Language / 语言`** 或工具栏右上角 **`中文 / EN`** 按钮一键实时切换（覆盖菜单、工具栏、全部配置页、弹窗、系统原生提示框以及离线浏览控制台）。
-- **分帖建文件夹与三层自定义命名**：默认按「创作者 → 帖子/商品 → 媒体类型」自动整理目录，提供可视化命名模板（创作者目录、帖子/商品目录、媒体文件名）和重复文件处理策略（跳过、覆盖、另存副本、仅较新时另存副本）。
-- **精细筛选与停止条件**：支持按订阅等级（Tier）、媒体类型、文件名通配符和发布时间范围（`包含内容 → 帖子/商品 → 发布时间`）筛选，并支持状态缓存与停止条件（如遇到已下载内容或超出日期范围时自动停止）。
-- **内置外部工具管理器**：通过顶部菜单 **`运行 → 外部工具管理`** 自动探测 Homebrew / 系统 `PATH` 中的工具，或按需一键下载官方 macOS 版 **FFmpeg**（Patreon 站内视频）、**yt-dlp**（Vimeo / SproutVideo 嵌入视频）和 **Deno**（内置 YouTube 下载器可选安全沙箱）。这样既保持 `.dmg` 安装包精简，也避免在安装包内直接捆绑 GPL 版 FFmpeg。
-- **离线浏览控制台**：直接从菜单栏打开 **`运行 → 打开离线浏览控制台（浏览已下载内容）`**，添加下载目录后即可在浏览器里按创作者、合集、标签和搜索离线回看，无需命令行。
-- **原生 macOS 体验**：补全 `应用`、`编辑`（支持 `Cmd+C/V/X/A`）、`窗口` 和 `Cmd+Q` 菜单，提供多分辨率 Retina `.icns` 图标，并通过 GitHub Actions 自动构建 `arm64` 与 `x64` 双架构安装包。
-
----
-
 ## 下载与安装
 
 1. 前往 [Releases](https://github.com/zoreviq/patreon-dl-gui-macos/releases) 页面，下载对应你 Mac 芯片的安装包：
-   - **Apple Silicon（M1 / M2 / M3 / M4）**：`patreon-dl-gui-*-arm64.dmg`（或 `*-arm64-*.zip`）
-   - **Intel Mac**：`patreon-dl-gui-*-x64.dmg`（或 `*-x64-*.zip`）
+   - **Apple Silicon（M 系列芯片 / `arm64`）**：`patreon-dl-gui-*-arm64.dmg`（或 `*-arm64-*.zip`）
+   - **Intel Mac（`x64`）**：`patreon-dl-gui-*-x64.dmg`（或 `*-x64-*.zip`）
 2. 打开 `.dmg`，将 **patreon-dl-gui** 拖入 **应用程序（Applications）** 文件夹。
 
 ### macOS 首次打开提示（Gatekeeper 说明）
@@ -57,6 +44,19 @@
    - 打开 **`运行 → 外部工具管理`**，自动探测或一键安装 **FFmpeg**（下载大多数 Patreon 站内视频需要）、**yt-dlp**（下载 Vimeo / SproutVideo 嵌入视频需要）和 **Deno**（内置 YouTube 下载器推荐沙箱）。
 6. **开始下载**：点击工具栏的 **播放** 按钮（或按 `F5`）。
 7. **离线浏览**：打开 **`运行 → 打开离线浏览控制台（浏览已下载内容）`**，添加下载目录并点击 **启动**，点击表格中生成的本地链接即可在浏览器中离线回看。
+
+---
+
+## 功能特性与 macOS 改进
+
+- **内置浏览器登录与自动捕获**：直接在软件窗口内登录 Patreon，浏览到创作者主页、单篇帖子、合集或商店页面时自动识别下载目标和 Cookie，无需手动复制 Cookie 或敲命令行。
+- **修复自动捕获目标失败问题**：针对 Patreon 的 Next.js 流式页面改版补齐了 URL 兜底解析与 `did-finish-load` 监听，支持 `/cw/<creator>`、`/c/<creator>`、`/<creator>`、`/posts/<slug-id>`、`/collection/<id>`、`/user?u=<id>`、商店页面以及自定义域名。
+- **中英双语界面（English / 简体中文）**：首次启动自动跟随 macOS 系统语言，也可随时通过顶部菜单 **`Language / 语言`** 或工具栏右上角 **`中文 / EN`** 按钮一键实时切换（覆盖菜单、工具栏、全部配置页、弹窗、系统原生提示框以及离线浏览控制台）。
+- **分帖建文件夹与三层自定义命名**：默认按「创作者 → 帖子/商品 → 媒体类型」自动整理目录，提供可视化命名模板（创作者目录、帖子/商品目录、媒体文件名）和重复文件处理策略（跳过、覆盖、另存副本、仅较新时另存副本）。
+- **精细筛选与停止条件**：支持按订阅等级（Tier）、媒体类型、文件名通配符和发布时间范围（`包含内容 → 帖子/商品 → 发布时间`）筛选，并支持状态缓存与停止条件（如遇到已下载内容或超出日期范围时自动停止）。
+- **内置外部工具管理器**：通过顶部菜单 **`运行 → 外部工具管理`** 自动探测 Homebrew / 系统 `PATH` 中的工具，或按需一键下载官方 macOS 版 **FFmpeg**（Patreon 站内视频）、**yt-dlp**（Vimeo / SproutVideo 嵌入视频）和 **Deno**（内置 YouTube 下载器可选安全沙箱）。这样既保持 `.dmg` 安装包精简，也避免在安装包内直接捆绑 GPL 版 FFmpeg。
+- **离线浏览控制台**：直接从菜单栏打开 **`运行 → 打开离线浏览控制台（浏览已下载内容）`**，添加下载目录后即可在浏览器里按创作者、合集、标签和搜索离线回看，无需命令行。
+- **原生 macOS 体验**：补全 `应用`、`编辑`（支持 `Cmd+C/V/X/A`）、`窗口` 和 `Cmd+Q` 菜单，提供多分辨率 Retina `.icns` 图标，并通过 GitHub Actions 自动构建 `arm64` 与 `x64` 双架构安装包。
 
 ---
 
