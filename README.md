@@ -2,7 +2,7 @@
 
 **English** | [简体中文](./README.zh-CN.md)
 
-An **unofficial macOS adaptation** of [patrickkfkan/patreon-dl-gui](https://github.com/patrickkfkan/patreon-dl-gui) (an Electron GUI for [patreon-dl](https://github.com/patrickkfkan/patreon-dl)), packaged as ready-to-use `.dmg` / `.zip` installers for both **Apple Silicon (M-series / `arm64`)** and **Intel (`x64`)** Macs.
+An **unofficial macOS adaptation** of [patrickkfkan/patreon-dl-gui](https://github.com/patrickkfkan/patreon-dl-gui) (an Electron GUI for [patreon-dl](https://github.com/patrickkfkan/patreon-dl)), packaged as ready-to-use `.dmg` / `.zip` installers for **Apple Silicon (M-series / `arm64`)** Macs (Intel Mac users can build from source).
 
 > **Disclaimer**: This is an unofficial community adaptation of `patrickkfkan/patreon-dl-gui` (MIT License). Please report macOS packaging, localization, or adaptation issues to [zoreviq/patreon-dl-gui-macos](https://github.com/zoreviq/patreon-dl-gui-macos/issues) instead of the upstream repository.
 >
@@ -12,9 +12,9 @@ An **unofficial macOS adaptation** of [patrickkfkan/patreon-dl-gui](https://gith
 
 ## Download & Installation
 
-1. Go to [Releases](https://github.com/zoreviq/patreon-dl-gui-macos/releases) and download the installer for your Mac:
-   - **Apple Silicon (M-series / `arm64`)**: `patreon-dl-gui-*-arm64.dmg` (or `*-arm64-*.zip`)
-   - **Intel Mac (`x64`)**: `patreon-dl-gui-*-x64.dmg` (or `*-x64-*.zip`)
+1. Go to [Releases](https://github.com/zoreviq/patreon-dl-gui-macos/releases) and download the **Apple Silicon (M-series / `arm64`)** installer:
+   - `patreon-dl-gui-*-arm64.dmg` (recommended) or `*-arm64-*.zip`
+   - *(Prebuilt installers target Apple Silicon `arm64` only; Intel Mac users can build locally via [Building from Source](#building-from-source).)*
 2. Open the `.dmg` and drag **patreon-dl-gui** into **Applications**.
 
 ### First Launch on macOS (Gatekeeper Notice)
@@ -56,7 +56,7 @@ Because these community builds are not notarized with a paid Apple Developer acc
 - **Flexible Filtering & Stop Conditions**: Filter by subscription tier, media type, filename globs, and publish date range (`Include → Posts/Products → Published`), plus status caching and stop conditions (e.g., stop automatically when encountering previously downloaded posts or out-of-range dates).
 - **In-App External Tools Manager**: Open **`Run → Manage External Tools...`** to auto-detect Homebrew / system `PATH` binaries or download official macOS builds of **FFmpeg** (Patreon videos), **yt-dlp** (Vimeo / SproutVideo embeds), and **Deno** (optional YouTube sandbox) on demand. Keeps the `.dmg` compact and avoids bundling GPL FFmpeg binaries inside the installer.
 - **Offline Browsing Server Console**: Launch **`Run → Open Server Console (Browse Downloads)`** directly from the menu bar to browse downloaded posts, collections, tags, and search results in your web browser—no CLI needed.
-- **Native macOS Experience**: Includes proper `App`, `Edit` (`Cmd+C/V/X/A`), `Window`, and `Cmd+Q` menus, a multi-resolution Retina `.icns` icon, and automated dual-arch (`arm64` + `x64`) GitHub Actions releases.
+- **Native macOS Experience**: Includes proper `App`, `Edit` (`Cmd+C/V/X/A`), `Window`, and `Cmd+Q` menus, a multi-resolution Retina `.icns` icon, and automated Apple Silicon (`arm64`) GitHub Actions releases.
 
 ---
 
@@ -82,7 +82,7 @@ npm run start
 npm run make
 ```
 
-GitHub Actions automatically builds both `arm64` and `x64` packages whenever a `v*` tag is pushed (see [`.github/workflows/macos-release.yml`](./.github/workflows/macos-release.yml)).
+GitHub Actions automatically builds Apple Silicon (`arm64`) packages whenever a `v*` tag is pushed (see [`.github/workflows/macos-release.yml`](./.github/workflows/macos-release.yml)).
 
 ---
 

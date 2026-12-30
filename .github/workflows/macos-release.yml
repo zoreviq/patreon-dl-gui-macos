@@ -17,17 +17,8 @@ permissions:
 
 jobs:
   build-macos:
-    name: macOS (${{ matrix.arch }})
-    runs-on: ${{ matrix.runner }}
-    strategy:
-      fail-fast: false
-      max-parallel: 1
-      matrix:
-        include:
-          - arch: arm64
-            runner: macos-15
-          - arch: x64
-            runner: macos-15-intel
+    name: macOS (arm64)
+    runs-on: macos-15
 
     steps:
       - name: Checkout repository
@@ -51,10 +42,10 @@ jobs:
           find out/make -maxdepth 4 \( -name "*.dmg" -o -name "*.zip" \) -exec cp {} dist/ \;
           ls -lh dist/
 
-      - name: Upload artifact (${{ matrix.arch }})
+      - name: Upload artifact (arm64)
         uses: actions/upload-artifact@v4
         with:
-          name: macos-${{ matrix.arch }}
+          name: macos-arm64
           path: dist/*
           if-no-files-found: error
 
@@ -88,8 +79,8 @@ jobs:
             > **协议说明**：本仓库源代码采用 MIT 协议。预编译二进制安装包（`.dmg` / `.zip`）同时包含 `patreon-dl` 及其 `NOTICE` 中列出的第三方 GPLv3 / GPLv2 组件，分发时受相应开源协议条款约束。
 
             ### 下载
-            - **Apple Silicon（M 系列芯片 / `arm64`）**：`*-arm64.dmg` / `*-arm64-*.zip`
-            - **Intel Mac（`x64`）**：`*-x64.dmg` / `*-x64-*.zip`
+            - **Apple Silicon（M 系列芯片 / `arm64`）**：`*-arm64.dmg`（推荐） / `*-arm64-*.zip`
+            - *（预编译安装包仅提供 Apple Silicon `arm64` 版本；Intel Mac 用户可参考 [README.zh-CN.md](https://github.com/zoreviq/patreon-dl-gui-macos/blob/main/README.zh-CN.md) 执行 `npm run make` 从源码构建。）*
 
             ### macOS 首次打开提示（Gatekeeper）
             由于社区构建版本未使用付费 Apple Developer 账号公证，首次打开若被拦截，请先将应用拖入 **应用程序（Applications）**，尝试打开一次后前往 **系统设置 → 隐私与安全性 → 仍要打开**，或在终端执行：
@@ -109,8 +100,8 @@ jobs:
             > **License Note**: This repository's source code is licensed under the MIT License. Prebuilt binary distributions (`.dmg` / `.zip`) also include third-party GPLv3/GPLv2 components referenced in `NOTICE` (via `patreon-dl`) and are distributed subject to those corresponding terms.
 
             ### Downloads
-            - **Apple Silicon (M-series / `arm64`)**: `*-arm64.dmg` / `*-arm64-*.zip`
-            - **Intel Mac (`x64`)**: `*-x64.dmg` / `*-x64-*.zip`
+            - **Apple Silicon (M-series / `arm64`)**: `*-arm64.dmg` (recommended) / `*-arm64-*.zip`
+            - *(Prebuilt installers target Apple Silicon `arm64` only; Intel Mac users can build from source with `npm run make` — see [README.md](https://github.com/zoreviq/patreon-dl-gui-macos/blob/main/README.md).)*
 
             ### First Launch on macOS (Gatekeeper)
             If macOS reports the app cannot be verified (unsigned build), move it to **Applications**, try opening once, then go to **System Settings → Privacy & Security → Open Anyway**, or run:

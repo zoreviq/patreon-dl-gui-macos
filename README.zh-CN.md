@@ -2,7 +2,7 @@
 
 [English](./README.md) | **简体中文**
 
-这是一个基于 [patrickkfkan/patreon-dl-gui](https://github.com/patrickkfkan/patreon-dl-gui)（[patreon-dl](https://github.com/patrickkfkan/patreon-dl) 的 Electron 图形界面）制作的**非官方 macOS 适配版本**，提供开箱即用的 `.dmg` / `.zip` 安装包，同时支持 **Apple Silicon（M 系列芯片 / `arm64`）** 与 **Intel（`x64`）** Mac。
+这是一个基于 [patrickkfkan/patreon-dl-gui](https://github.com/patrickkfkan/patreon-dl-gui)（[patreon-dl](https://github.com/patrickkfkan/patreon-dl) 的 Electron 图形界面）制作的**非官方 macOS 适配版本**，提供开箱即用的 **Apple Silicon（M 系列芯片 / `arm64`）** `.dmg` / `.zip` 安装包（Intel Mac 用户可自行从源码构建）。
 
 > **免责声明**：本项目是基于 `patrickkfkan/patreon-dl-gui`（MIT 协议）制作的非官方社区适配版本。如遇 macOS 打包、汉化或适配问题，请在 [zoreviq/patreon-dl-gui-macos](https://github.com/zoreviq/patreon-dl-gui-macos/issues) 反馈，请勿直接打扰原项目作者。
 >
@@ -12,9 +12,9 @@
 
 ## 下载与安装
 
-1. 前往 [Releases](https://github.com/zoreviq/patreon-dl-gui-macos/releases) 页面，下载对应你 Mac 芯片的安装包：
-   - **Apple Silicon（M 系列芯片 / `arm64`）**：`patreon-dl-gui-*-arm64.dmg`（或 `*-arm64-*.zip`）
-   - **Intel Mac（`x64`）**：`patreon-dl-gui-*-x64.dmg`（或 `*-x64-*.zip`）
+1. 前往 [Releases](https://github.com/zoreviq/patreon-dl-gui-macos/releases) 页面，下载 **Apple Silicon（M 系列芯片 / `arm64`）** 安装包：
+   - `patreon-dl-gui-*-arm64.dmg`（推荐）或 `*-arm64-*.zip`
+   - *（预编译安装包仅提供 Apple Silicon `arm64` 版本；Intel Mac 用户可参考下方[从源码构建](#从源码构建)自行打包。）*
 2. 打开 `.dmg`，将 **patreon-dl-gui** 拖入 **应用程序（Applications）** 文件夹。
 
 ### macOS 首次打开提示（Gatekeeper 说明）
@@ -56,7 +56,7 @@
 - **精细筛选与停止条件**：支持按订阅等级（Tier）、媒体类型、文件名通配符和发布时间范围（`包含内容 → 帖子/商品 → 发布时间`）筛选，并支持状态缓存与停止条件（如遇到已下载内容或超出日期范围时自动停止）。
 - **内置外部工具管理器**：通过顶部菜单 **`运行 → 外部工具管理`** 自动探测 Homebrew / 系统 `PATH` 中的工具，或按需一键下载官方 macOS 版 **FFmpeg**（Patreon 站内视频）、**yt-dlp**（Vimeo / SproutVideo 嵌入视频）和 **Deno**（内置 YouTube 下载器可选安全沙箱）。这样既保持 `.dmg` 安装包精简，也避免在安装包内直接捆绑 GPL 版 FFmpeg。
 - **离线浏览控制台**：直接从菜单栏打开 **`运行 → 打开离线浏览控制台（浏览已下载内容）`**，添加下载目录后即可在浏览器里按创作者、合集、标签和搜索离线回看，无需命令行。
-- **原生 macOS 体验**：补全 `应用`、`编辑`（支持 `Cmd+C/V/X/A`）、`窗口` 和 `Cmd+Q` 菜单，提供多分辨率 Retina `.icns` 图标，并通过 GitHub Actions 自动构建 `arm64` 与 `x64` 双架构安装包。
+- **原生 macOS 体验**：补全 `应用`、`编辑`（支持 `Cmd+C/V/X/A`）、`窗口` 和 `Cmd+Q` 菜单，提供多分辨率 Retina `.icns` 图标，并通过 GitHub Actions 自动构建 Apple Silicon（`arm64`）安装包。
 
 ---
 
@@ -82,7 +82,7 @@ npm run start
 npm run make
 ```
 
-推送 `v*` 标签后，GitHub Actions 会自动构建 `arm64` 与 `x64` 双架构安装包并发布 Release（详见 [`.github/workflows/macos-release.yml`](./.github/workflows/macos-release.yml)）。
+推送 `v*` 标签后，GitHub Actions 会自动构建 Apple Silicon（`arm64`）安装包并发布 Release（详见 [`.github/workflows/macos-release.yml`](./.github/workflows/macos-release.yml)）。
 
 ---
 
