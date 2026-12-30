@@ -21,9 +21,8 @@ An **unofficial macOS adaptation** of [patrickkfkan/patreon-dl-gui](https://gith
 
 Because these community builds are not notarized with a paid Apple Developer account, macOS may show *"cannot be opened because the developer cannot be verified"* or *"is damaged"* on first launch:
 
-1. Move **patreon-dl-gui.app** into **Applications**.
-2. Try opening it once. If blocked, go to **System Settings → Privacy & Security**, scroll down, and click **Open Anyway**.
-3. Alternatively, after confirming you downloaded the build from this repository, run in Terminal:
+1. Try opening **patreon-dl-gui** once. If blocked, go to **System Settings → Privacy & Security**, scroll down, and click **Open Anyway**.
+2. Alternatively, after confirming you downloaded the build from this repository, run in Terminal:
    ```bash
    xattr -cr /Applications/patreon-dl-gui.app
    ```
@@ -54,14 +53,13 @@ Because these community builds are not notarized with a paid Apple Developer acc
 
 ## Features & macOS Improvements
 
-- **Built-in Browser Login & Auto-Capture**: Log in to Patreon inside the app window. Navigating to a creator page, single post, collection, or shop page automatically captures both the target URL and cookies—no manual cookie copying or terminal commands required.
-- **Fixed Target Auto-Capture**: Includes URL fallback parsing and `did-finish-load` handling for Patreon's Next.js streaming updates, supporting `/cw/<creator>`, `/c/<creator>`, `/<creator>`, `/posts/<slug-id>`, `/collection/<id>`, `/user?u=<id>`, shop pages, and custom domains.
+- **Built-in Browser Login & Auto-Capture**: Log in to Patreon inside the app window. Navigating to a creator page (`/cw/`, `/c/`, etc.), single post, collection, shop page, or custom domain automatically captures both the target URL and cookies (updated for Patreon's latest page layout)—no manual cookie copying or terminal commands required.
 - **Bilingual UI (English / 简体中文)**: Automatically follows your macOS system language on first launch. Switch instantly anytime via **`Language / 语言`** in the top menu bar or the **`中文 / EN`** button in the toolbar (covers menus, toolbars, all configuration tabs, modals, native macOS dialogs, and the Server Console).
 - **Per-Post Folders & 3-Level Custom Naming**: Organizes downloads by creator → post/product → media type by default, with visual templates (`Campaign directory`, `Content directory`, `Media file`) and duplicate-handling policies (`Skip`, `Overwrite`, `Save as copy`, `Save as copy if newer`).
 - **Flexible Filtering & Stop Conditions**: Filter by subscription tier, media type, filename globs, and publish date range (`Include → Posts/Products → Published`), plus status caching and stop conditions (e.g., stop automatically when encountering previously downloaded posts or out-of-range dates).
-- **In-App External Tools Manager**: Open **`Run → Manage External Tools...`** to auto-detect Homebrew / system `PATH` binaries or download official macOS builds of **FFmpeg** (Patreon videos), **yt-dlp** (Vimeo / SproutVideo embeds), and **Deno** (optional YouTube sandbox) on demand. Keeps the `.dmg` compact and avoids bundling GPL FFmpeg binaries inside the installer.
+- **In-App External Tools Manager**: Open **`Run → Manage External Tools...`** to auto-detect Homebrew / system `PATH` binaries or download official macOS builds of **FFmpeg** (Patreon videos), **yt-dlp** (Vimeo / SproutVideo embeds), and **Deno** (optional YouTube sandbox) on demand. Keeps the installer compact while downloading tools only when needed.
 - **Offline Browsing Server Console**: Launch **`Run → Open Server Console (Browse Downloads)`** directly from the menu bar to browse downloaded posts, collections, tags, and search results in your web browser—no CLI needed.
-- **Native macOS Experience**: Includes proper `App`, `Edit` (`Cmd+C/V/X/A`), `Window`, and `Cmd+Q` menus, a multi-resolution Retina `.icns` icon, and automated Apple Silicon (`arm64`) GitHub Actions releases.
+- **Native macOS Experience**: Includes proper `App`, `Edit` (`Cmd+C/V/X/A`), `Window`, and `Cmd+Q` menus, and a multi-resolution Retina `.icns` icon.
 
 ---
 
@@ -86,8 +84,6 @@ npm run start
 # Build macOS .app, .zip, and .dmg (output in out/make/)
 npm run make
 ```
-
-GitHub Actions automatically builds Apple Silicon (`arm64`) packages whenever a `v*` tag is pushed (see [`.github/workflows/macos-release.yml`](./.github/workflows/macos-release.yml)).
 
 ---
 
