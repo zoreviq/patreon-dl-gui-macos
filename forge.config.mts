@@ -173,7 +173,7 @@ const config: ForgeConfig = {
         }
         fs.writeFileSync(`${appDir}/package.json`, JSON.stringify({
           dependencies: {
-            "undici": "^6.21.3",
+            "undici": "^7.30.5",
             "patreon-dl": "^3.9.0"
           }
         }, null, 2));

@@ -366,6 +366,7 @@ export const zhCN: Record<TranslationKey, string> = {
   "tools.progressDone": "{name} 安装完成。",
   "tools.errMacOnly": "应用内工具下载目前仅支持 macOS。",
   "tools.errArchiveMissing": "压缩包中未找到“{name}”可执行文件。",
+  "tools.errArchiveUnsafe": "压缩包包含不安全的文件路径。",
   "tools.errVerifyFailed": "已下载的 {name} 可执行文件校验失败。",
   "tools.errNonHttpsUrl": "拒绝使用非 HTTPS 下载地址：{url}",
   "tools.errNonHttpsRedirect": "拒绝跳转到非 HTTPS 地址：{url}",

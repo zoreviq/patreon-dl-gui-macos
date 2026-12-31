@@ -364,6 +364,7 @@ export const en = {
   "tools.progressDone": "{name} installed.",
   "tools.errMacOnly": "In-app tool download is currently supported on macOS only.",
   "tools.errArchiveMissing": 'Archive did not contain "{name}" binary.',
+  "tools.errArchiveUnsafe": "Archive contains unsafe file paths.",
   "tools.errVerifyFailed": "Downloaded {name} binary failed verification.",
   "tools.errNonHttpsUrl": "Refusing non-HTTPS download URL: {url}",
   "tools.errNonHttpsRedirect": "Refusing non-HTTPS redirect target: {url}",

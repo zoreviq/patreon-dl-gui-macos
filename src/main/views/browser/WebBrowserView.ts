@@ -49,7 +49,20 @@ export default class WebBrowserView extends WebContentsView {
     );
   }
 
+  #isAllowedNavigationURL(url: string): boolean {
+    try {
+      const parsed = new URL(url);
+      return parsed.protocol === "http:" || parsed.protocol === "https:";
+    } catch {
+      return false;
+    }
+  }
+
   async #loadURL(url: string) {
+    if (!this.#isAllowedNavigationURL(url)) {
+      console.warn(`WebBrowserView: blocked navigation to disallowed URL "${url}"`);
+      return;
+    }
     await this.webContents.loadURL(url);
   }
 
@@ -63,7 +76,12 @@ export default class WebBrowserView extends WebContentsView {
 
   async gotoURL(url: string) {
     try {
-      await this.#loadURL(this.#normalizeNavigatedURL(url));
+      const normalized = this.#normalizeNavigatedURL(url);
+      if (!this.#isAllowedNavigationURL(normalized)) {
+        console.warn(`WebBrowserView: blocked navigation to disallowed URL "${url}"`);
+        return;
+      }
+      await this.#loadURL(normalized);
     } catch (_error) {
       // Do nothing - let errors be shown within the page
     }
@@ -98,6 +116,38 @@ export default class WebBrowserView extends WebContentsView {
   }
 
   #registerListeners() {
+    this.webContents.on("will-navigate", (e, url) => {
+      if (url !== "about:blank" && !this.#isAllowedNavigationURL(url)) {
+        e.preventDefault();
+        console.warn(`WebBrowserView: blocked navigation to disallowed URL "${url}"`);
+      }
+    });
+    this.webContents.setWindowOpenHandler((details) => {
+      if (details.url.startsWith(PATREON_URL)) {
+        this.#lastLoadedURL = this.#normalizeNavigatedURL(details.url);
+        void this.#loadURL(details.url);
+        return { action: "deny" };
+      }
+      if (
+        details.url === "about:blank" ||
+        this.#isAllowedNavigationURL(details.url)
+      ) {
+        return {
+          action: "allow",
+          overrideBrowserWindowOptions: {
+            webPreferences: {
+              sandbox: true,
+              nodeIntegration: false,
+              contextIsolation: true
+            }
+          }
+        };
+      }
+      console.warn(
+        `WebBrowserView: blocked popup to disallowed URL "${details.url}"`
+      );
+      return { action: "deny" };
+    });
     this.webContents.on("did-navigate-in-page", async (e, url, isMainFrame) => {
       if (this.#analyzePageAbortController) {
         this.#analyzePageAbortController.abort();

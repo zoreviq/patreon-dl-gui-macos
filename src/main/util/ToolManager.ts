@@ -9,6 +9,7 @@ import type { ReadableStream as WebReadableStream } from "stream/web";
 import { APP_DATA_PATH } from "../../common/Constants";
 import { getLanguage } from "../../common/config/LanguageSettings";
 import { translate } from "../../common/i18n";
+import type { AppLanguage } from "../../common/i18n/types";
 
 const execFileAsync = promisify(execFile);
 
@@ -199,9 +200,35 @@ async function fetchWithFallback(urls: string[]): Promise<Response> {
   throw lastError || new Error(translate(lang, "tools.errNoDownloadUrl"));
 }
 
+async function validateZipArchive(
+  zipPath: string,
+  extractDir: string,
+  lang: AppLanguage
+): Promise<void> {
+  const { stdout } = await execFileAsync("/usr/bin/zipinfo", ["-1", zipPath], {
+    timeout: 30000
+  });
+  const entries = stdout
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+  for (const entry of entries) {
+    if (entry.includes("\0") || entry.startsWith("/") || entry.startsWith("\\")) {
+      throw new Error(translate(lang, "tools.errArchiveUnsafe"));
+    }
+    const resolved = path.resolve(extractDir, entry);
+    if (resolved !== extractDir && !resolved.startsWith(extractDir + path.sep)) {
+      throw new Error(translate(lang, "tools.errArchiveUnsafe"));
+    }
+  }
+}
+
 function findFileRecursive(dir: string, filename: string): string | null {
   const entries = fs.readdirSync(dir, { withFileTypes: true });
   for (const entry of entries) {
+    if (entry.isSymbolicLink()) {
+      continue;
+    }
     const fullPath = path.join(dir, entry.name);
     if (entry.isFile() && entry.name === filename) {
       return fullPath;
@@ -282,12 +309,23 @@ export async function downloadTool(
       });
       const extractDir = path.join(tempDir, "extract");
       fs.mkdirSync(extractDir, { recursive: true });
+      await validateZipArchive(downloadFile, extractDir, lang);
       await execFileAsync("/usr/bin/unzip", ["-o", downloadFile, "-d", extractDir], {
         timeout: 60000
       });
       const extracted = findFileRecursive(extractDir, name);
       if (!extracted) {
         throw new Error(translate(lang, "tools.errArchiveMissing", { name }));
+      }
+      const stat = fs.lstatSync(extracted);
+      const realExtractDir = fs.realpathSync(extractDir);
+      const realExtracted = fs.realpathSync(extracted);
+      if (
+        !stat.isFile() ||
+        stat.isSymbolicLink() ||
+        !realExtracted.startsWith(realExtractDir + path.sep)
+      ) {
+        throw new Error(translate(lang, "tools.errArchiveUnsafe"));
       }
       sourceBinary = extracted;
     }
