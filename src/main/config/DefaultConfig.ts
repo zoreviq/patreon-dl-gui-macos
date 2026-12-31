@@ -35,7 +35,7 @@ export function loadDefaultConfig() {
     return null;
   }
   try {
-    return loadUIConfigFromFile(DEFAULT_CONFIG_PATH);
+    return loadUIConfigFromFile(DEFAULT_CONFIG_PATH, { trusted: true });
   } catch (error: unknown) {
     console.error(
       `Failed to load default config from "${DEFAULT_CONFIG_PATH}":`,

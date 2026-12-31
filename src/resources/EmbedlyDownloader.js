@@ -2,6 +2,18 @@ const parseArgs = require("yargs-parser");
 const spawn = require("@patrickkfkan/cross-spawn");
 const path = require("path");
 
+function isAllowedHttpURL(value) {
+  if (!value || typeof value !== "string") {
+    return false;
+  }
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
 /**
  * EmbedlyDownloader uses yt-dlp to download content embedded through Embedly:
  * - It obtains the video URL from 'embed.html' or 'embed.url' commandline args.
@@ -43,6 +55,12 @@ class EmbedlyDownloader {
         console.error("Error parsing Embedly URL:", error);
       }
       try {
+        if (!isAllowedHttpURL(embedlySrc)) {
+          console.warn(
+            `Blocked Embedly src with disallowed protocol or invalid URL: "${embedlySrc}"`
+          );
+          return null;
+        }
         const embedlySrcObj = new URL(embedlySrc);
         if (!this.srcHostname) {
           console.log(
@@ -54,8 +72,9 @@ class EmbedlyDownloader {
           );
         } else {
           console.warn(
-            `Embedly src "${embedlySrc}" does not correspond to ${this.provider} player URL`
+            `Embedly src "${embedlySrc}" does not correspond to ${this.provider} player URL - ignoring`
           );
+          return null;
         }
         return embedlySrc;
       } catch (error) {
@@ -74,6 +93,9 @@ class EmbedlyDownloader {
   }
 
   async download(url, o, videoPassword, ytdlpPath, ytdlpArgs) {
+    if (!isAllowedHttpURL(url)) {
+      throw Error(`Refusing disallowed video URL "${url}"`);
+    }
     let proc;
     const ytdlp = ytdlpPath || "yt-dlp";
     const parsedYtdlpArgs = parseArgs(ytdlpArgs);
@@ -93,8 +115,8 @@ class EmbedlyDownloader {
           args.push("--video-password", videoPassword);
           printArgs.push("--video-password", "******");
         }
-        args.push(url);
-        printArgs.push(url);
+        args.push("--", url);
+        printArgs.push("--", url);
 
         console.log(`Command: ${this.getCommandString(ytdlp, printArgs)}`);
         proc = spawn(ytdlp, args);
@@ -158,8 +180,8 @@ class EmbedlyDownloader {
 
     const _url = this.getPlayerURL(embedHTML) || embedURL;
 
-    if (!_url) {
-      throw Error(`Failed to obtain video URL`);
+    if (!_url || !isAllowedHttpURL(_url)) {
+      throw Error(`Failed to obtain a valid HTTP(S) video URL`);
     }
 
     console.log(`Going to download video from "${_url}"`);
@@ -171,6 +193,12 @@ class EmbedlyDownloader {
       ytdlpArgs
     );
     if (code !== 0 && _url !== embedURL && embedURL) {
+      if (!isAllowedHttpURL(embedURL)) {
+        console.warn(
+          `Skipping fallback to disallowed embed URL "${embedURL}"`
+        );
+        return code;
+      }
       console.log(`Download failed - retrying with embed URL "${embedURL}"`);
       return await this.download(
         embedURL,

@@ -491,6 +491,7 @@ export const en = {
   "loader.propUnsupported": "[{section}]->{prop}: Skipped - not supported",
   "loader.invalidUrl": 'Error parsing URL "{value}": {error}',
   "loader.saveFailed": 'Error writing config to "{filePath}": {error}',
+  "loader.customCommandsWarning": "This config defines custom executable paths or shell commands. Confirmation before download has been re-enabled — only run configs from sources you trust.",
 
   // Help loader errors
   "help.errInvalidPath": "Invalid help path for [{section}] {prop}",

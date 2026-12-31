@@ -325,7 +325,10 @@ function toTargetValue(
   };
 }
 
-export function loadUIConfigFromFile(filePath: string): LoadFileResult {
+export function loadUIConfigFromFile(
+  filePath: string,
+  options?: { trusted?: boolean }
+): LoadFileResult {
   const parser = new ConfigParser();
   try {
     parser.read(filePath);
@@ -1065,6 +1068,32 @@ export function loadUIConfigFromFile(filePath: string): LoadFileResult {
       const exec = __stripQuotes(parser.get(`${embedDownloaderPrefix}${provider}`, "exec")) ?? '';
       return { provider, exec };
     });
+
+  if (!options?.trusted) {
+    const hasCustomCommands =
+      Boolean(config.downloader["path.to.ffmpeg"].trim()) ||
+      Boolean(config.downloader["path.to.deno"].trim()) ||
+      (config["embed.downloader.youtube"].type === "custom" &&
+        Boolean(config["embed.downloader.youtube"].exec.trim())) ||
+      (config["embed.downloader.vimeo"].type === "custom" &&
+        Boolean(config["embed.downloader.vimeo"].exec.trim())) ||
+      Boolean(config["embed.downloader.vimeo"]["helper.ytdlp.path"].trim()) ||
+      (config["embed.downloader.sproutvideo"].type === "custom" &&
+        Boolean(config["embed.downloader.sproutvideo"].exec.trim())) ||
+      Boolean(
+        config["embed.downloader.sproutvideo"]["helper.ytdlp.path"].trim()
+      ) ||
+      config["embed.downloader.others"].entries.some(
+        (e) => e.exec.trim().length > 0
+      );
+    if (hasCustomCommands) {
+      config.downloader["no.prompt"] = false;
+      allMessages.unshift({
+        type: "warn",
+        text: translate(getLanguage(), "loader.customCommandsWarning")
+      });
+    }
+  }
 
   return {
     config,

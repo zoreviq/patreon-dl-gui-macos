@@ -493,6 +493,7 @@ export const zhCN: Record<TranslationKey, string> = {
   "loader.propUnsupported": "[{section}]->{prop}：已跳过（不支持）",
   "loader.invalidUrl": "解析 URL“{value}”出错：{error}",
   "loader.saveFailed": "将配置写入“{filePath}”时出错：{error}",
+  "loader.customCommandsWarning": "此配置文件包含自定义可执行路径或外部命令，已强制重新开启下载前确认提示——请仅运行来自可信来源的配置。",
 
   // Help loader errors
   "help.errInvalidPath": "无效的帮助文件路径：[{section}] {prop}",
