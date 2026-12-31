@@ -173,25 +173,30 @@ function getDownloadSpec(name: ToolName): { urls: string[]; isZip: boolean } {
 }
 
 async function fetchWithFallback(urls: string[]): Promise<Response> {
+  const lang = getLanguage();
   let lastError: Error | null = null;
   for (const url of urls) {
     try {
       if (!url.startsWith("https://")) {
-        throw new Error(`Refusing non-HTTPS download URL: ${url}`);
+        throw new Error(translate(lang, "tools.errNonHttpsUrl", { url }));
       }
       const res = await fetch(url, { redirect: "follow" });
       if (res.url && !res.url.startsWith("https://")) {
-        throw new Error(`Refusing non-HTTPS redirect target: ${res.url}`);
+        throw new Error(
+          translate(lang, "tools.errNonHttpsRedirect", { url: res.url })
+        );
       }
       if (res.ok && res.body) {
         return res;
       }
-      lastError = new Error(`HTTP ${res.status} from ${url}`);
+      lastError = new Error(
+        translate(lang, "tools.errHttpStatus", { status: res.status, url })
+      );
     } catch (error) {
       lastError = error instanceof Error ? error : new Error(String(error));
     }
   }
-  throw lastError || new Error("No download URL succeeded");
+  throw lastError || new Error(translate(lang, "tools.errNoDownloadUrl"));
 }
 
 function findFileRecursive(dir: string, filename: string): string | null {

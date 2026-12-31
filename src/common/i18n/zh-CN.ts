@@ -367,6 +367,10 @@ export const zhCN: Record<TranslationKey, string> = {
   "tools.errMacOnly": "应用内工具下载目前仅支持 macOS。",
   "tools.errArchiveMissing": "压缩包中未找到“{name}”可执行文件。",
   "tools.errVerifyFailed": "已下载的 {name} 可执行文件校验失败。",
+  "tools.errNonHttpsUrl": "拒绝使用非 HTTPS 下载地址：{url}",
+  "tools.errNonHttpsRedirect": "拒绝跳转到非 HTTPS 地址：{url}",
+  "tools.errHttpStatus": "从 {url} 下载失败（HTTP {status}）",
+  "tools.errNoDownloadUrl": "所有下载地址均请求失败",
 
   // DownloaderModal
   "downloader.initError": "无法初始化下载器",
@@ -487,5 +491,9 @@ export const zhCN: Record<TranslationKey, string> = {
   "loader.sectionUnsupported": "[{section}]：已跳过（不支持）",
   "loader.propUnsupported": "[{section}]->{prop}：已跳过（不支持）",
   "loader.invalidUrl": "解析 URL“{value}”出错：{error}",
-  "loader.saveFailed": "将配置写入“{filePath}”时出错：{error}"
+  "loader.saveFailed": "将配置写入“{filePath}”时出错：{error}",
+
+  // Help loader errors
+  "help.errInvalidPath": "无效的帮助文件路径：[{section}] {prop}",
+  "help.errFileNotFound": "无法读取帮助文件 [{section}] {prop}：{filePath} 不存在"
 };

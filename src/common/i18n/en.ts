@@ -365,6 +365,10 @@ export const en = {
   "tools.errMacOnly": "In-app tool download is currently supported on macOS only.",
   "tools.errArchiveMissing": 'Archive did not contain "{name}" binary.',
   "tools.errVerifyFailed": "Downloaded {name} binary failed verification.",
+  "tools.errNonHttpsUrl": "Refusing non-HTTPS download URL: {url}",
+  "tools.errNonHttpsRedirect": "Refusing non-HTTPS redirect target: {url}",
+  "tools.errHttpStatus": "HTTP {status} from {url}",
+  "tools.errNoDownloadUrl": "No download URL succeeded",
 
   // DownloaderModal
   "downloader.initError": "Could not create downloader instance",
@@ -485,7 +489,11 @@ export const en = {
   "loader.sectionUnsupported": "[{section}]: Skipped - not supported",
   "loader.propUnsupported": "[{section}]->{prop}: Skipped - not supported",
   "loader.invalidUrl": 'Error parsing URL "{value}": {error}',
-  "loader.saveFailed": 'Error writing config to "{filePath}": {error}'
+  "loader.saveFailed": 'Error writing config to "{filePath}": {error}',
+
+  // Help loader errors
+  "help.errInvalidPath": "Invalid help path for [{section}] {prop}",
+  "help.errFileNotFound": "Could not read help file for [{section}] {prop}: {filePath} does not exist"
 } as const;
 
 export type TranslationKey = keyof typeof en;

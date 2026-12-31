@@ -1,6 +1,7 @@
 import type {
-  UIConfigSectionPropTuple,
-  UIConfigSectionWithPropsOf
+  UIConfig,
+  UIConfigSectionWithPropsOf,
+  UIConfigValuesByType
 } from "../../../types/UIConfig";
 import { useConfig } from "../../contexts/ConfigProvider";
 import type React from "react";
@@ -15,35 +16,46 @@ import _ from "lodash";
 type InputValueType = "text" | "number" | "dir" | "file" | "any";
 type ConfigValueType<T extends InputValueType> =
   T extends "number" ? number
-  : T extends "any" ? any
+  : T extends "any" ? unknown
   : string;
 
 type TextInputRowProps<
   S extends UIConfigSectionWithPropsOf<ConfigValueType<T>>,
-  T extends InputValueType
+  T extends InputValueType,
+  P extends UIConfigValuesByType<S, ConfigValueType<T>> = UIConfigValuesByType<
+    S,
+    ConfigValueType<T>
+  >
 > = {
   as?: "inputGroup" | "row";
   type?: T;
-  config: UIConfigSectionPropTuple<S, ConfigValueType<T>>;
+  config: [S, P];
   label: string;
   insertables?: { value: string; label: string }[];
   onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
 } & (T extends "any" ?
   {
-    getDisplayValue: (configValue: ConfigValueType<T>) => string;
+    getDisplayValue: (configValue: UIConfig[S][P]) => string;
     updateConfigValue: (
-      currentConfigValue: ConfigValueType<T>,
+      currentConfigValue: UIConfig[S][P],
       inputValue: string
-    ) => ConfigValueType<T>;
+    ) => UIConfig[S][P];
   }
-: {}) &
+: {
+    getDisplayValue?: never;
+    updateConfigValue?: never;
+  }) &
   HelpProps &
   AccessibilityProps;
 
 function TextInputRow<
   S extends UIConfigSectionWithPropsOf<ConfigValueType<T>>,
-  T extends InputValueType = "text"
->(props: TextInputRowProps<S, T>) {
+  T extends InputValueType = "text",
+  P extends UIConfigValuesByType<S, ConfigValueType<T>> = UIConfigValuesByType<
+    S,
+    ConfigValueType<T>
+  >
+>(props: TextInputRowProps<S, T, P>) {
   const { config, setConfigValue } = useConfig();
   const { t } = useLanguage();
   const {
@@ -57,33 +69,28 @@ function TextInputRow<
   } = props;
   const [section, prop] = target;
   const value =
-    type === "any" ?
-      (props as TextInputRowProps<S, "any">).getDisplayValue(
-        config[section][prop]
-      )
+    type === "any" && props.getDisplayValue ?
+      props.getDisplayValue(config[section][prop])
     : (config[section][prop] as string | number);
   const textboxRef = useRef<HTMLInputElement | null>(null);
 
   const _setConfigValue = useCallback(
     (inputValue: string) => {
-      let newConfigValue: ConfigValueType<T>;
-      if (type === "any") {
-        newConfigValue = (
-          props as TextInputRowProps<S, "any">
-        ).updateConfigValue(_.cloneDeep(config[section][prop]), inputValue);
+      let newConfigValue: UIConfig[S][P];
+      if (type === "any" && props.updateConfigValue) {
+        newConfigValue = props.updateConfigValue(
+          _.cloneDeep(config[section][prop]),
+          inputValue
+        );
       } else {
         newConfigValue = (
           type === "number" ?
             Number(inputValue)
-          : inputValue) as ConfigValueType<T>;
+          : inputValue) as UIConfig[S][P];
       }
       setConfigValue(section, prop, newConfigValue);
     },
-    [
-      config,
-      (props as TextInputRowProps<S, "any">).updateConfigValue,
-      setConfigValue
-    ]
+    [config, props.updateConfigValue, section, prop, setConfigValue, type]
   );
 
   const handleValueChange = useCallback(
@@ -168,6 +175,7 @@ function TextInputRow<
       key={`${section}-${String(prop)}-${value}`}
       href="#"
       className="insertable p-0 link-info mx-1 text-nowrap"
+      title={value}
       onClick={() => insertField(value)}
       aria-label={t("common.insertFieldAria", { label })}
     >

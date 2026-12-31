@@ -73,7 +73,7 @@ export function SupportEventSupportMixin<TBase extends MainProcessConstructor>(
         this.handle("requestHelp", (section, prop) => {
           return new Promise<void>((resolve) => {
             try {
-              const contents = getHelpContents(section, prop);
+              const contents = getHelpContents(section, prop, getLanguage());
 
               this.on(
                 "helpModalClose",
