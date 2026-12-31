@@ -47,6 +47,11 @@ export default class YouTubeConfigurator extends EventEmitter {
     this.#capturer.on("capture", (credentials) => {
       try {
         fs.writeJSONSync(YT_CREDS_PATH, credentials);
+        try {
+          fs.chmodSync(YT_CREDS_PATH, 0o600);
+        } catch {
+          // Best-effort on non-POSIX filesystems
+        }
         this.emit("end", {
           status: "success",
           credentialsPath: YT_CREDS_PATH

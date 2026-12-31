@@ -1,12 +1,16 @@
 import { contextBridge } from "electron";
-import RendererAPI from "../common/RendererAPI";
+import RendererAPI, {
+  SERVER_CONSOLE_RENDERER_API_ALLOWLIST
+} from "../common/RendererAPI";
 
-const serverConsoleAPI = new RendererAPI<"serverConsole">();
+const serverConsoleAPI = new RendererAPI<"serverConsole">(
+  SERVER_CONSOLE_RENDERER_API_ALLOWLIST
+);
 
 contextBridge.exposeInMainWorld("serverConsoleAPI", {
-  on: serverConsoleAPI.on,
-  emitMainEvent: serverConsoleAPI.emitMainEvent,
-  invoke: serverConsoleAPI.invoke
+  on: serverConsoleAPI.on.bind(serverConsoleAPI),
+  emitMainEvent: serverConsoleAPI.emitMainEvent.bind(serverConsoleAPI),
+  invoke: serverConsoleAPI.invoke.bind(serverConsoleAPI)
 });
 
 declare global {

@@ -2,9 +2,10 @@ import type {
   BrowserWindow,
   IpcMainEvent,
   IpcMainInvokeEvent,
+  WebContents,
   WebContentsView
 } from "electron";
-import { ipcMain } from "electron";
+import { app, ipcMain } from "electron";
 import type {
   MainProcessMainEvent,
   MainProcessMainEventListener,
@@ -69,6 +70,24 @@ export type ProcessInvocableMethodHandler<
   : never;
 
 export default abstract class ProcessBase<T extends ProcessType> {
+  protected abstract isTrustedIpcSender(sender: WebContents): boolean;
+
+  #isAuthorizedEvent(event: IpcMainEvent | IpcMainInvokeEvent): boolean {
+    if (!this.isTrustedIpcSender(event.sender)) {
+      return false;
+    }
+    if (event.senderFrame && event.senderFrame !== event.sender.mainFrame) {
+      return false;
+    }
+    if (app.isPackaged) {
+      const frameURL = event.senderFrame?.url || event.sender.getURL();
+      if (!frameURL.startsWith("file://")) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   protected emitRendererEvent<E extends ProcessRendererEvent<T>>(
     win: BrowserWindow | WebContentsView,
     eventName: E,
@@ -83,9 +102,13 @@ export default abstract class ProcessBase<T extends ProcessType> {
     options?: { once?: boolean }
   ): () => void {
     const internalListener = (
-      _event: IpcMainEvent,
+      event: IpcMainEvent,
       ...args: Parameters<ProcessMainEventListener<T, E>>
     ) => {
+      if (!this.#isAuthorizedEvent(event)) {
+        console.warn(`Blocked unauthorized IPC event "${String(eventName)}"`);
+        return;
+      }
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (listener as any)(...args);
     };
@@ -105,9 +128,13 @@ export default abstract class ProcessBase<T extends ProcessType> {
     handler: ProcessInvocableMethodHandler<T, M>
   ) {
     const internalHandler = (
-      _event: IpcMainInvokeEvent,
+      event: IpcMainInvokeEvent,
       ...args: Parameters<ProcessInvocableMethodHandler<T, M>>
     ) => {
+      if (!this.#isAuthorizedEvent(event)) {
+        console.warn(`Blocked unauthorized IPC invoke "${String(methodName)}"`);
+        throw new Error("Unauthorized IPC sender");
+      }
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       return (handler as any)(...args);
     };

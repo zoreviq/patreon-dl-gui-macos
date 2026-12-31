@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import fs from "fs";
 import os from "os";
 import path from "path";
@@ -33,6 +34,8 @@ export interface ToolDownloadProgress {
 export const TOOL_NAMES: readonly ToolName[] = ["ffmpeg", "yt-dlp", "deno"];
 
 export const MANAGED_BIN_DIR = path.join(APP_DATA_PATH, "bin");
+const MAX_TOOL_DOWNLOAD_BYTES = 300 * 1024 * 1024;
+const MACHO_MAGICS = new Set([0xfeedfacf, 0xcffaedfe, 0xcafebabe, 0xbebafeca]);
 
 function getMacOSCandidateDirs(): string[] {
   const dirs = [
@@ -50,7 +53,7 @@ export function augmentMacOSPath() {
   }
   const existing = (process.env.PATH || "").split(path.delimiter).filter(Boolean);
   const extra = getMacOSCandidateDirs();
-  const merged = Array.from(new Set([...extra, ...existing]));
+  const merged = Array.from(new Set([...existing, ...extra]));
   process.env.PATH = merged.join(path.delimiter);
 }
 
@@ -173,25 +176,68 @@ function getDownloadSpec(name: ToolName): { urls: string[]; isZip: boolean } {
   }
 }
 
-async function fetchWithFallback(urls: string[]): Promise<Response> {
+async function fetchHttpsManualRedirects(
+  initialUrl: string,
+  lang: AppLanguage,
+  maxRedirects = 10
+): Promise<{ response: Response; visitedUrls: string[] }> {
+  let currentUrl = initialUrl;
+  const visitedUrls = [initialUrl];
+  for (let redirects = 0; redirects <= maxRedirects; redirects++) {
+    if (!currentUrl.startsWith("https://")) {
+      throw new Error(
+        redirects === 0 ?
+          translate(lang, "tools.errNonHttpsUrl", { url: currentUrl })
+        : translate(lang, "tools.errNonHttpsRedirect", { url: currentUrl })
+      );
+    }
+    const res = await fetch(currentUrl, {
+      redirect: "manual",
+      signal: AbortSignal.timeout(30000)
+    });
+    if ([301, 302, 303, 307, 308].includes(res.status)) {
+      const location = res.headers.get("location");
+      if (!location) {
+        return { response: res, visitedUrls };
+      }
+      if (redirects === maxRedirects) {
+        throw new Error(
+          translate(lang, "tools.errTooManyRedirects", { url: initialUrl })
+        );
+      }
+      const nextUrl = new URL(location, currentUrl).toString();
+      if (!nextUrl.startsWith("https://")) {
+        throw new Error(
+          translate(lang, "tools.errNonHttpsRedirect", { url: nextUrl })
+        );
+      }
+      visitedUrls.push(nextUrl);
+      currentUrl = nextUrl;
+      continue;
+    }
+    return { response: res, visitedUrls };
+  }
+  throw new Error(
+    translate(lang, "tools.errTooManyRedirects", { url: initialUrl })
+  );
+}
+
+async function fetchWithFallback(
+  urls: string[]
+): Promise<{ response: Response; visitedUrls: string[] }> {
   const lang = getLanguage();
   let lastError: Error | null = null;
   for (const url of urls) {
     try {
-      if (!url.startsWith("https://")) {
-        throw new Error(translate(lang, "tools.errNonHttpsUrl", { url }));
-      }
-      const res = await fetch(url, { redirect: "follow" });
-      if (res.url && !res.url.startsWith("https://")) {
-        throw new Error(
-          translate(lang, "tools.errNonHttpsRedirect", { url: res.url })
-        );
-      }
-      if (res.ok && res.body) {
-        return res;
+      const { response, visitedUrls } = await fetchHttpsManualRedirects(
+        url,
+        lang
+      );
+      if (response.ok && response.body) {
+        return { response, visitedUrls };
       }
       lastError = new Error(
-        translate(lang, "tools.errHttpStatus", { status: res.status, url })
+        translate(lang, "tools.errHttpStatus", { status: response.status, url })
       );
     } catch (error) {
       lastError = error instanceof Error ? error : new Error(String(error));
@@ -200,11 +246,151 @@ async function fetchWithFallback(urls: string[]): Promise<Response> {
   throw lastError || new Error(translate(lang, "tools.errNoDownloadUrl"));
 }
 
+function resolveChecksumSpec(
+  name: ToolName,
+  visitedUrls: string[]
+): { checksumUrl: string; assetName: string } | null {
+  switch (name) {
+    case "yt-dlp": {
+      for (const u of visitedUrls) {
+        const m =
+          /^(https:\/\/github\.com\/yt-dlp\/yt-dlp\/releases\/download\/[^/]+\/)([^/?#]+)$/.exec(
+            u
+          );
+        if (m) {
+          return { checksumUrl: `${m[1]}SHA2-256SUMS`, assetName: m[2] };
+        }
+      }
+      const fallbackAsset = path.posix.basename(
+        new URL(visitedUrls[0]).pathname
+      );
+      return {
+        checksumUrl:
+          "https://github.com/yt-dlp/yt-dlp/releases/latest/download/SHA2-256SUMS",
+        assetName: fallbackAsset
+      };
+    }
+    case "deno": {
+      for (const u of visitedUrls) {
+        const m =
+          /^(https:\/\/github\.com\/denoland\/deno\/releases\/download\/[^/]+\/(deno-[^/?#]+\.zip))$/.exec(
+            u
+          );
+        if (m) {
+          return { checksumUrl: `${m[1]}.sha256sum`, assetName: m[2] };
+        }
+      }
+      const fallbackAsset = path.posix.basename(
+        new URL(visitedUrls[0]).pathname
+      );
+      return {
+        checksumUrl: `${visitedUrls[0]}.sha256sum`,
+        assetName: fallbackAsset
+      };
+    }
+    case "ffmpeg": {
+      for (let i = visitedUrls.length - 1; i >= 0; i--) {
+        const m =
+          /^(https:\/\/ffmpeg\.martin-riedl\.de\/download\/[^?#]+\/ffmpeg\.zip)$/.exec(
+            visitedUrls[i]
+          );
+        if (m) {
+          return { checksumUrl: `${m[1]}.sha256`, assetName: "ffmpeg.zip" };
+        }
+      }
+      return null;
+    }
+  }
+}
+
+export function parseSha256Checksum(
+  text: string,
+  assetName: string
+): string | null {
+  // eslint-disable-next-line no-control-regex
+  const clean = text.replace(/\x1b\[[0-9;]*m/g, "");
+  const lines = clean
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+  for (const line of lines) {
+    const m = /^([a-fA-F0-9]{64})\s+\*?(\S+)$/.exec(line);
+    if (m && path.posix.basename(m[2]) === assetName) {
+      return m[1].toLowerCase();
+    }
+  }
+  if (lines.length === 1 && /^[a-fA-F0-9]{64}$/.test(lines[0])) {
+    return lines[0].toLowerCase();
+  }
+  return null;
+}
+
+async function fetchExpectedSha256(
+  name: ToolName,
+  visitedUrls: string[],
+  lang: AppLanguage
+): Promise<string> {
+  const spec = resolveChecksumSpec(name, visitedUrls);
+  if (!spec) {
+    throw new Error(translate(lang, "tools.errChecksumFetch", { name }));
+  }
+  const { response } = await fetchHttpsManualRedirects(spec.checksumUrl, lang);
+  if (!response.ok) {
+    throw new Error(translate(lang, "tools.errChecksumFetch", { name }));
+  }
+  const text = await response.text();
+  if (text.length > 256 * 1024) {
+    throw new Error(translate(lang, "tools.errChecksumFetch", { name }));
+  }
+  const expected = parseSha256Checksum(text, spec.assetName);
+  if (!expected) {
+    throw new Error(translate(lang, "tools.errChecksumFetch", { name }));
+  }
+  return expected;
+}
+
+function validateMacOSExecutableHeader(
+  name: ToolName,
+  filePath: string,
+  lang: AppLanguage
+): void {
+  const header = Buffer.alloc(4);
+  const fd = fs.openSync(filePath, "r");
+  let bytesRead = 0;
+  try {
+    bytesRead = fs.readSync(fd, header, 0, 4, 0);
+  } finally {
+    fs.closeSync(fd);
+  }
+  if (bytesRead < 4) {
+    throw new Error(translate(lang, "tools.errInvalidBinary", { name }));
+  }
+  const magic = header.readUInt32BE(0);
+  const isMachO = MACHO_MAGICS.has(magic);
+  const isShebang = header[0] === 0x23 && header[1] === 0x21;
+  if (isMachO || (name === "yt-dlp" && isShebang)) {
+    return;
+  }
+  throw new Error(translate(lang, "tools.errInvalidBinary", { name }));
+}
+
 async function validateZipArchive(
   zipPath: string,
   extractDir: string,
   lang: AppLanguage
 ): Promise<void> {
+  const { stdout: detailOut } = await execFileAsync(
+    "/usr/bin/zipinfo",
+    ["-s", zipPath],
+    { timeout: 30000 }
+  );
+  const detailLines = detailOut.split(/\r?\n/);
+  for (const line of detailLines) {
+    if (/^\s*l[rwxstST-]{9}\s/.test(line)) {
+      throw new Error(translate(lang, "tools.errArchiveUnsafe"));
+    }
+  }
+
   const { stdout } = await execFileAsync("/usr/bin/zipinfo", ["-1", zipPath], {
     timeout: 30000
   });
@@ -252,7 +438,7 @@ export async function downloadTool(
     throw new Error(translate(lang, "tools.errMacOnly"));
   }
 
-  fs.mkdirSync(MANAGED_BIN_DIR, { recursive: true });
+  fs.mkdirSync(MANAGED_BIN_DIR, { recursive: true, mode: 0o700 });
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), `patreon-dl-${name}-`));
   const destPath = path.join(MANAGED_BIN_DIR, name);
   const spec = getDownloadSpec(name);
@@ -265,18 +451,29 @@ export async function downloadTool(
       message: translate(lang, "tools.progressDownloading", { name })
     });
 
-    const response = await fetchWithFallback(spec.urls);
+    const { response, visitedUrls } = await fetchWithFallback(spec.urls);
     const totalBytes = Number(response.headers.get("content-length") || 0);
+    if (totalBytes > MAX_TOOL_DOWNLOAD_BYTES) {
+      throw new Error(translate(lang, "tools.errDownloadTooLarge"));
+    }
     const downloadFile = path.join(
       tempDir,
       spec.isZip ? `${name}.zip` : name
     );
 
+    const sha256 = crypto.createHash("sha256");
     let receivedBytes = 0;
     let lastReportedPercent = -1;
     const nodeStream = Readable.fromWeb(response.body as WebReadableStream);
     nodeStream.on("data", (chunk: Buffer) => {
       receivedBytes += chunk.length;
+      if (receivedBytes > MAX_TOOL_DOWNLOAD_BYTES) {
+        nodeStream.destroy(
+          new Error(translate(lang, "tools.errDownloadTooLarge"))
+        );
+        return;
+      }
+      sha256.update(chunk);
       if (totalBytes > 0) {
         const percent = Math.min(
           100,
@@ -298,6 +495,18 @@ export async function downloadTool(
     });
 
     await pipeline(nodeStream, fs.createWriteStream(downloadFile));
+
+    onProgress?.({
+      name,
+      stage: "verifying",
+      percent: null,
+      message: translate(lang, "tools.progressVerifying", { name })
+    });
+    const expectedSha256 = await fetchExpectedSha256(name, visitedUrls, lang);
+    const actualSha256 = sha256.digest("hex").toLowerCase();
+    if (actualSha256 !== expectedSha256) {
+      throw new Error(translate(lang, "tools.errChecksumMismatch", { name }));
+    }
 
     let sourceBinary = downloadFile;
     if (spec.isZip) {
@@ -330,6 +539,7 @@ export async function downloadTool(
       sourceBinary = extracted;
     }
 
+    validateMacOSExecutableHeader(name, sourceBinary, lang);
     const stagedDest = path.join(MANAGED_BIN_DIR, `.${name}.tmp-${process.pid}`);
     fs.copyFileSync(sourceBinary, stagedDest);
     fs.chmodSync(stagedDest, 0o755);

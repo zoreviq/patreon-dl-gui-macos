@@ -383,6 +383,11 @@ export const en = {
   "tools.errNonHttpsRedirect": "Refusing non-HTTPS redirect target: {url}",
   "tools.errHttpStatus": "HTTP {status} from {url}",
   "tools.errNoDownloadUrl": "No download URL succeeded",
+  "tools.errDownloadTooLarge": "Download aborted: file size exceeds safety limit",
+  "tools.errTooManyRedirects": "Too many redirects while downloading from {url}",
+  "tools.errInvalidBinary": "Downloaded file for {name} is not a valid macOS executable",
+  "tools.errChecksumFetch": "Failed to retrieve official SHA-256 checksum for {name}",
+  "tools.errChecksumMismatch": "SHA-256 checksum verification failed for {name}",
 
   // DownloaderModal
   "downloader.initError": "Could not create downloader instance",
@@ -467,6 +472,7 @@ export const en = {
   "server.errNameRequired": "Server name is required",
   "server.errDataDirRequired": "Data directory must be specified",
   "server.errPortInvalid": "Port number must be between 1024 and 65535 (inclusive)",
+  "server.lanNotice": "Running servers listen on your local network without authentication so other devices (such as phones or tablets) on the same LAN can browse them. Avoid starting servers on untrusted public Wi-Fi, and only mount archives from sources you trust.",
 
   // Native Electron dialogs
   "dialog.confirm": "Confirm",
@@ -513,6 +519,8 @@ export const en = {
   "loader.invalidUrl": 'Error parsing URL "{value}": {error}',
   "loader.saveFailed": 'Error writing config to "{filePath}": {error}',
   "loader.customCommandsWarning": "This config defines custom executable paths or shell commands. Confirmation before download has been re-enabled — only run configs from sources you trust.",
+  "loader.untrustedProxyWarning": "This config specifies custom proxy or TLS verification settings. For your safety, the proxy was not auto-applied to the browser — review Network → Proxy and click Apply if you trust it.",
+  "loader.fileTooLarge": "Config file exceeds maximum allowed size (1 MB)",
 
   // Help loader errors
   "help.errInvalidPath": "Invalid help path for [{section}] {prop}",

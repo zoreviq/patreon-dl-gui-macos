@@ -1,0 +1,8 @@
+{
+  "name": "patreon-dl-gui-runtime-deps",
+  "private": true,
+  "dependencies": {
+    "patreon-dl": "3.9.0",
+    "undici": "7.30.5"
+  }
+}

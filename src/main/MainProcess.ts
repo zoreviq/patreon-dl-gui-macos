@@ -74,6 +74,13 @@ class MainProcessBase extends ProcessBase<"main"> {
     this.#cleanupCallbacks = [];
   }
 
+  protected isTrustedIpcSender(sender: Electron.WebContents): boolean {
+    return (
+      sender === this.win.editorView.webContents ||
+      sender === this.win.modalView.webContents
+    );
+  }
+
   protected setAppMenu(_options?: AppMenuOptions) {
     // To be fulfilled by AppMenuSupportMixin
   }

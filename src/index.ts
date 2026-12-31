@@ -25,7 +25,13 @@ function getDefaultUserAgent() {
 
 const processArgs = parseArgs(process.argv);
 if (Reflect.has(processArgs, "ignore-certificate-errors")) {
-  app.commandLine.appendSwitch("ignore-certificate-errors");
+  if (!app.isPackaged) {
+    app.commandLine.appendSwitch("ignore-certificate-errors");
+  } else {
+    console.warn(
+      "Ignoring --ignore-certificate-errors flag in packaged build."
+    );
+  }
 }
 
 app.on("ready", async () => {

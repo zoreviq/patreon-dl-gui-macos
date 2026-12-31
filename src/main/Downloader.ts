@@ -20,15 +20,15 @@ import {
   VIMEO_HELPER_SCRIPT_EXEC_ARGS,
   VIMEO_HELPER_SCRIPT_PATH
 } from "./Constants";
-import { Shescape } from "shescape";
 import { getErrorString } from "../common/util/Misc";
 import { detectTool } from "./util/ToolManager";
 import { getLanguage } from "../common/config/LanguageSettings";
 import { translate } from "../common/i18n";
 
-const shescape = new Shescape({
-  shell: process.platform === "darwin" ? "zsh" : true
-});
+function quoteForArgvSplit(value: string): string {
+  const sanitized = value.replace(/[\r\n]/g, "");
+  return `"${sanitized.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
+}
 
 export function convertUIConfigToPatreonDLOptions(
   uiConfig: UIConfig,
@@ -155,6 +155,13 @@ export function convertUIConfigToPatreonDLOptions(
       exec: uiConfig["embed.downloader.sproutvideo"].exec.trim()
     });
   }
+  for (const entry of uiConfig["embed.downloader.others"].entries) {
+    const provider = entry.provider.trim();
+    const exec = entry.exec.trim();
+    if (provider && exec) {
+      embedDownloaders.push({ provider, exec });
+    }
+  }
   if (embedDownloaders.length > 0) {
     downloaderOptions.embedDownloaders = embedDownloaders;
   }
@@ -237,14 +244,14 @@ function toDateTime(value: string): DateTime | null {
 
 function getVimeoHelperExec(config: UIConfig["embed.downloader.vimeo"]) {
   const args = getYtdlpArgs(VIMEO_HELPER_SCRIPT_EXEC_ARGS, config);
-  return [shescape.quote(VIMEO_HELPER_SCRIPT_PATH), ...args].join(" ");
+  return [quoteForArgvSplit(VIMEO_HELPER_SCRIPT_PATH), ...args].join(" ");
 }
 
 function getSproutVideoHelperExec(
   config: UIConfig["embed.downloader.sproutvideo"]
 ) {
   const args = getYtdlpArgs(SPROUTVIDEO_HELPER_SCRIPT_EXEC_ARGS, config);
-  return [shescape.quote(SPROUTVIDEO_HELPER_SCRIPT_PATH), ...args].join(" ");
+  return [quoteForArgvSplit(SPROUTVIDEO_HELPER_SCRIPT_PATH), ...args].join(" ");
 }
 
 function getYtdlpArgs(
@@ -255,16 +262,16 @@ function getYtdlpArgs(
   const ytdlpPath =
     config["helper.ytdlp.path"].trim() || detectTool("yt-dlp")?.path || "";
   if (ytdlpPath) {
-    args.push("--yt-dlp", shescape.quote(ytdlpPath));
+    args.push("--yt-dlp", quoteForArgvSplit(ytdlpPath));
   }
   if (config["helper.password"].trim()) {
     args.push(
       "--video-password",
-      shescape.quote(config["helper.password"].trim())
+      quoteForArgvSplit(config["helper.password"].trim())
     );
   }
   if (config["helper.ytdlp.args"].trim()) {
-    args.push("--", config["helper.ytdlp.args"].trim());
+    args.push("--", config["helper.ytdlp.args"].replace(/[\r\n]/g, " ").trim());
   }
   return args;
 }

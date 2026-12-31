@@ -35,7 +35,8 @@ export function ensureAppDataPath() {
   if (!fs.existsSync(APP_DATA_PATH)) {
     try {
       fs.mkdirSync(APP_DATA_PATH, {
-        recursive: true
+        recursive: true,
+        mode: 0o700
       });
     } catch (error: unknown) {
       console.error(

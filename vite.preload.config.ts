@@ -5,10 +5,10 @@ export default defineConfig((_env) => {
     build: {
       rollupOptions: {
         output: {
-          format: "es",
-          // Must output preload scripts as .mjs, otherwise electron will require() them
-          entryFileNames: "[name].mjs",
-          chunkFileNames: "[name].mjs",
+          format: "cjs",
+          inlineDynamicImports: true,
+          entryFileNames: "[name].cjs",
+          chunkFileNames: "[name].cjs",
           assetFileNames: "[name].[ext]"
         }
       }

@@ -1,4 +1,6 @@
-import { BaseWindow } from "electron";
+import { app, BaseWindow, session } from "electron";
+import fs from "fs";
+import path from "path";
 import { DEFAULT_MAIN_WINDOW_PROPS } from "./Constants";
 import WebBrowserView from "./views/browser/WebBrowserView";
 import EditorView from "./views/editor/EditorView";
@@ -112,6 +114,17 @@ export default class MainWindow extends BaseWindow {
   ) {
     let partition: string | undefined = undefined;
     let proxyURL = editor.config.request["proxy.url"].trim();
+    if (proxyURL) {
+      const appliedProxy = editor.config["support.data"].appliedProxySettings;
+      const shouldApplyProxy =
+        skipProxyValidation ||
+        (appliedProxy.url.trim() === proxyURL &&
+          appliedProxy.rejectUnauthorizedTLS ===
+            editor.config.request["proxy.reject.unauthorized.tls"]);
+      if (!shouldApplyProxy) {
+        proxyURL = "";
+      }
+    }
     if (proxyURL) {
       const proxyValidation: ValidateProxyURLResult =
         !skipProxyValidation ? validateProxyURL(proxyURL) : { isValid: true };
@@ -273,9 +286,32 @@ export default class MainWindow extends BaseWindow {
 
   async clearSessionData(reload = false) {
     console.debug("Clearing web browser session data...");
-    await Promise.all(
-      this.#webBrowserViews.map((entry) => entry.view.clearSessionData())
-    );
+    const tasks: Promise<void>[] = [
+      ...this.#webBrowserViews.map((entry) => entry.view.clearSessionData()),
+      session.defaultSession.clearStorageData(),
+      session.defaultSession.clearCache()
+    ];
+    const partitionsDir = path.join(app.getPath("userData"), "Partitions");
+    try {
+      if (fs.existsSync(partitionsDir)) {
+        const entries = fs.readdirSync(partitionsDir, { withFileTypes: true });
+        for (const entry of entries) {
+          if (!entry.isDirectory()) {
+            continue;
+          }
+          const partitionSession = session.fromPartition(
+            `persist:${entry.name}`
+          );
+          tasks.push(
+            partitionSession.clearStorageData().catch(() => undefined),
+            partitionSession.clearCache().catch(() => undefined)
+          );
+        }
+      }
+    } catch (error: unknown) {
+      console.warn("Failed to enumerate browser partitions:", error);
+    }
+    await Promise.all(tasks);
     if (reload) {
       this.#webBrowserViews.forEach((entry) => entry.view.reload());
     }

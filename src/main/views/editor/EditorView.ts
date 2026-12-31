@@ -12,9 +12,22 @@ export default class EditorView extends WebContentsView {
   constructor() {
     super({
       webPreferences: {
-        sandbox: false,
-        preload: path.join(__dirname, "editor-view-preload.mjs")
+        sandbox: true,
+        contextIsolation: true,
+        nodeIntegration: false,
+        preload: path.join(__dirname, "editor-view-preload.cjs")
       }
+    });
+    this.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+    this.webContents.on("will-navigate", (e, url) => {
+      if (
+        EDITOR_VIEW_VITE_DEV_SERVER_URL &&
+        url.startsWith(EDITOR_VIEW_VITE_DEV_SERVER_URL)
+      ) {
+        return;
+      }
+      e.preventDefault();
+      console.warn(`Blocked unexpected navigation in EditorView to "${url}"`);
     });
   }
 

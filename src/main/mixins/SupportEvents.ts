@@ -358,7 +358,14 @@ export function SupportEventSupportMixin<TBase extends MainProcessConstructor>(
             ".mpkg",
             ".workflow",
             ".action",
-            ".prefpane"
+            ".prefpane",
+            ".saver",
+            ".qlgenerator",
+            ".download",
+            ".appdownload",
+            ".bundle",
+            ".xpc",
+            ".osax"
           ];
           const ext = path.extname(resolved).toLowerCase();
           if (
@@ -375,7 +382,33 @@ export function SupportEventSupportMixin<TBase extends MainProcessConstructor>(
             );
             return;
           }
-          const err = await shell.openPath(resolved);
+          let realResolved: string;
+          try {
+            realResolved = fs.realpathSync(resolved);
+          } catch {
+            dialog.showErrorBox(
+              translate(lang, "common.error"),
+              translate(lang, "dialog.outputDirNotFound", { path: resolved })
+            );
+            return;
+          }
+          const realExt = path.extname(realResolved).toLowerCase();
+          const hasAppAncestor = realResolved
+            .split(path.sep)
+            .some((seg) => seg.toLowerCase().endsWith(".app"));
+          if (
+            process.platform === "darwin" &&
+            (blockedMacBundleExts.includes(realExt) || hasAppAncestor)
+          ) {
+            dialog.showErrorBox(
+              translate(lang, "common.error"),
+              translate(lang, "dialog.openOutputDirError", {
+                error: realResolved
+              })
+            );
+            return;
+          }
+          const err = await shell.openPath(realResolved);
           if (err) {
             dialog.showErrorBox(
               translate(lang, "common.error"),

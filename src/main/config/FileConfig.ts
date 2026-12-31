@@ -6,7 +6,7 @@ import type {
 import type { FileConfig, FileConfigContents } from "../types/FileConfig";
 import dateFormat from "dateformat";
 import { EOL } from "os";
-import { openSync, writeSync } from "fs";
+import { chmodSync, writeFileSync } from "fs";
 import type { SaveFileConfigResult } from "../types/MainEvents";
 import { getErrorString } from "../../common/util/Misc";
 import { getLanguage } from "../../common/config/LanguageSettings";
@@ -211,7 +211,7 @@ export function convertUIConfigToFileContents(
   };
 
   config["embed.downloader.others"].entries.forEach((dl) => {
-    const provider = dl.provider.trim();
+    const provider = sanitizeProviderName(dl.provider);
     const exec = dl.exec.trim();
     if (provider) {
       contents[`embed.downloader.${provider}`] = { exec };
@@ -221,6 +221,14 @@ export function convertUIConfigToFileContents(
   return contents;
 }
 
+function sanitizeIniLineValue(value: string): string {
+  return value.replace(/[\r\n\u0085\u2028\u2029]/g, " ").trim();
+}
+
+function sanitizeProviderName(provider: string): string {
+  return provider.replace(/[\r\n\u0085\u2028\u2029[\]]/g, "").trim();
+}
+
 export function convertUIConfigToFileContentsString(
   config: UIConfig,
   extra: { userAgent: string }
@@ -228,10 +236,13 @@ export function convertUIConfigToFileContentsString(
   const contents = convertUIConfigToFileContents(config, extra);
   const lines: string[] = [];
   for (const [section, sectionContent] of Object.entries(contents)) {
-    lines.push(`[${section}]`);
+    const cleanSection = section.replace(/[\r\n\u0085\u2028\u2029[\]]/g, "");
+    lines.push(`[${cleanSection}]`);
     for (const [key, value] of Object.entries(sectionContent)) {
-      const v = value.includes(" ") ? `"${value}"` : value;
-      lines.push(`${key} = ${v}`);
+      const cleanKey = key.replace(/[\r\n\u0085\u2028\u2029=:]/g, "").trim();
+      const cleanVal = sanitizeIniLineValue(value);
+      const v = cleanVal.includes(" ") ? `"${cleanVal}"` : cleanVal;
+      lines.push(`${cleanKey} = ${v}`);
     }
     lines.push("");
   }
@@ -290,8 +301,15 @@ export function saveFileConfig(
   config: FileConfig<"hasPath">
 ): SaveFileConfigResult {
   try {
-    const handle = openSync(config.filePath, "w");
-    writeSync(handle, config.contents);
+    writeFileSync(config.filePath, config.contents, {
+      encoding: "utf8",
+      mode: 0o600
+    });
+    try {
+      chmodSync(config.filePath, 0o600);
+    } catch {
+      // Best-effort on non-POSIX filesystems
+    }
     return {
       config
     };

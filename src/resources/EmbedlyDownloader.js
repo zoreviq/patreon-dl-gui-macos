@@ -31,10 +31,35 @@ class EmbedlyDownloader {
    *
    * @param {*} provider Name of the provider.
    * @param {*} srcHostname Hostname of the embedded source URL.
+   * @param {string[]} allowedHostnames Additional allowed hostnames (including subdomains) for embedURL fallback.
    */
-  constructor(provider, srcHostname) {
+  constructor(provider, srcHostname, allowedHostnames = []) {
     this.provider = provider;
     this.srcHostname = srcHostname;
+    this.allowedHostnames = Array.from(
+      new Set(
+        [srcHostname, ...allowedHostnames]
+          .filter(Boolean)
+          .map((h) => h.toLowerCase())
+      )
+    );
+  }
+
+  isAllowedProviderURL(value) {
+    if (!isAllowedHttpURL(value)) {
+      return false;
+    }
+    if (this.allowedHostnames.length === 0) {
+      return true;
+    }
+    try {
+      const hostname = new URL(value).hostname.toLowerCase();
+      return this.allowedHostnames.some(
+        (allowed) => hostname === allowed || hostname.endsWith(`.${allowed}`)
+      );
+    } catch {
+      return false;
+    }
   }
 
   getPlayerURL(html) {
@@ -42,7 +67,7 @@ class EmbedlyDownloader {
       return null;
     }
 
-    const regex = /src="(\/\/cdn.embedly.com\/widgets.+?)"/g;
+    const regex = /src="(\/\/cdn\.embedly\.com\/widgets.+?)"/g;
     const match = regex.exec(html);
     if (match && match[1]) {
       const embedlyURL = match[1];
@@ -93,8 +118,8 @@ class EmbedlyDownloader {
   }
 
   async download(url, o, videoPassword, ytdlpPath, ytdlpArgs) {
-    if (!isAllowedHttpURL(url)) {
-      throw Error(`Refusing disallowed video URL "${url}"`);
+    if (!this.isAllowedProviderURL(url)) {
+      throw Error(`Refusing disallowed ${this.provider} video URL "${url}"`);
     }
     let proc;
     const ytdlp = ytdlpPath || "yt-dlp";
@@ -184,10 +209,18 @@ class EmbedlyDownloader {
       throw Error("No embed HTML or URL provided");
     }
 
-    const _url = this.getPlayerURL(embedHTML) || embedURL;
+    const playerURL = this.getPlayerURL(embedHTML);
+    const validEmbedURL =
+      embedURL && this.isAllowedProviderURL(embedURL) ? embedURL : null;
+    if (embedURL && !validEmbedURL) {
+      console.warn(
+        `Blocked embed URL "${embedURL}" not matching allowed ${this.provider} domains`
+      );
+    }
+    const _url = playerURL || validEmbedURL;
 
-    if (!_url || !isAllowedHttpURL(_url)) {
-      throw Error(`Failed to obtain a valid HTTP(S) video URL`);
+    if (!_url || !this.isAllowedProviderURL(_url)) {
+      throw Error(`Failed to obtain a valid ${this.provider} HTTP(S) video URL`);
     }
 
     console.log(`Going to download video from "${_url}"`);
@@ -198,16 +231,10 @@ class EmbedlyDownloader {
       ytdlpPath,
       ytdlpArgs
     );
-    if (code !== 0 && _url !== embedURL && embedURL) {
-      if (!isAllowedHttpURL(embedURL)) {
-        console.warn(
-          `Skipping fallback to disallowed embed URL "${embedURL}"`
-        );
-        return code;
-      }
-      console.log(`Download failed - retrying with embed URL "${embedURL}"`);
+    if (code !== 0 && _url !== validEmbedURL && validEmbedURL) {
+      console.log(`Download failed - retrying with embed URL "${validEmbedURL}"`);
       return await this.download(
-        embedURL,
+        validEmbedURL,
         o,
         videoPassword,
         ytdlpPath,

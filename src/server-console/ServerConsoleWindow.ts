@@ -29,13 +29,28 @@ export default class ServerConsoleWindow extends BrowserWindow {
       props?.devTools ?? DEFAULT_SERVER_CONSOLE_WINDOW_PROPS.devTools;
     super({
       webPreferences: {
-        sandbox: false,
-        preload: path.join(__dirname, "server-console-preload.mjs"),
+        sandbox: true,
+        contextIsolation: true,
+        nodeIntegration: false,
+        preload: path.join(__dirname, "server-console-preload.cjs"),
         devTools
       },
       title: translate(getLanguage(), "server.windowTitle", {
         appName: app.getName()
       })
+    });
+    this.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+    this.webContents.on("will-navigate", (e, url) => {
+      if (
+        SERVER_CONSOLE_VITE_DEV_SERVER_URL &&
+        url.startsWith(SERVER_CONSOLE_VITE_DEV_SERVER_URL)
+      ) {
+        return;
+      }
+      e.preventDefault();
+      console.warn(
+        `Blocked unexpected navigation in ServerConsoleWindow to "${url}"`
+      );
     });
 
     const windowSize = props?.size ?? DEFAULT_SERVER_CONSOLE_WINDOW_PROPS.size;

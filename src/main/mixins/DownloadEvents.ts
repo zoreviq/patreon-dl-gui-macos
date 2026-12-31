@@ -148,6 +148,19 @@ export function DownloadEventSupportMixin<TBase extends MainProcessConstructor>(
       delete displayConfig.type;
       delete displayConfig.postFetch;
       delete displayConfig.productId;
+      if (typeof displayConfig.cookie === "string" && displayConfig.cookie.trim()) {
+        displayConfig.cookie = "******";
+      }
+      if (Array.isArray(displayConfig.embedDownloaders)) {
+        for (const entry of displayConfig.embedDownloaders) {
+          if (entry && typeof entry.exec === "string") {
+            entry.exec = entry.exec.replace(
+              /(--video-password\s+)("(?:\\.|[^"\\])*"|'[^']*'|\S+)/g,
+              '$1"******"'
+            );
+          }
+        }
+      }
       if (config.include?.postsPublished?.after) {
         displayConfig.include.postsPublished.after =
           config.include.postsPublished.after.toString();

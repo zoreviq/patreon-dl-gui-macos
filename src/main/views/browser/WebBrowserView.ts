@@ -1,5 +1,4 @@
 import { session, WebContentsView } from "electron";
-import { PATREON_URL } from "../../Constants";
 import type { PatreonPageAnalysis } from "../../PatreonPageAnalyzer";
 import PatreonPageAnalyzer from "../../PatreonPageAnalyzer";
 import type { PageInfo } from "../../types/UIConfig";
@@ -19,6 +18,7 @@ export default class WebBrowserView extends WebContentsView {
 
   #lastLoadedURL: string | null;
   #analyzePageAbortController: AbortController | null;
+  #partition?: string;
   #proxy: {
     url: string;
     anonymizedURL: string;
@@ -32,6 +32,7 @@ export default class WebBrowserView extends WebContentsView {
         partition
       }
     });
+    this.#partition = partition;
     this.#lastLoadedURL = null;
     this.#analyzePageAbortController = null;
     this.#proxy = null;
@@ -56,6 +57,39 @@ export default class WebBrowserView extends WebContentsView {
     } catch {
       return false;
     }
+  }
+
+  #isPatreonOfficialURL(url: string): boolean {
+    try {
+      const parsed = new URL(url);
+      if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+        return false;
+      }
+      const host = parsed.hostname.toLowerCase();
+      return host === "patreon.com" || host.endsWith(".patreon.com");
+    } catch {
+      return false;
+    }
+  }
+
+  #getPopupWebPreferences(): Electron.WebPreferences {
+    return {
+      sandbox: true,
+      nodeIntegration: false,
+      contextIsolation: true,
+      ...(this.#partition ? { partition: this.#partition } : {})
+    };
+  }
+
+  #attachNavigationGuards(contents: Electron.WebContents) {
+    const blockDisallowed = (e: Electron.Event, url: string) => {
+      if (url !== "about:blank" && !this.#isAllowedNavigationURL(url)) {
+        e.preventDefault();
+        console.warn(`WebBrowserView: blocked navigation to disallowed URL "${url}"`);
+      }
+    };
+    contents.on("will-navigate", blockDisallowed);
+    contents.on("will-redirect", blockDisallowed);
   }
 
   async #loadURL(url: string) {
@@ -116,14 +150,9 @@ export default class WebBrowserView extends WebContentsView {
   }
 
   #registerListeners() {
-    this.webContents.on("will-navigate", (e, url) => {
-      if (url !== "about:blank" && !this.#isAllowedNavigationURL(url)) {
-        e.preventDefault();
-        console.warn(`WebBrowserView: blocked navigation to disallowed URL "${url}"`);
-      }
-    });
+    this.#attachNavigationGuards(this.webContents);
     this.webContents.setWindowOpenHandler((details) => {
-      if (details.url.startsWith(PATREON_URL)) {
+      if (this.#isPatreonOfficialURL(details.url)) {
         this.#lastLoadedURL = this.#normalizeNavigatedURL(details.url);
         void this.#loadURL(details.url);
         return { action: "deny" };
@@ -135,11 +164,7 @@ export default class WebBrowserView extends WebContentsView {
         return {
           action: "allow",
           overrideBrowserWindowOptions: {
-            webPreferences: {
-              sandbox: true,
-              nodeIntegration: false,
-              contextIsolation: true
-            }
+            webPreferences: this.#getPopupWebPreferences()
           }
         };
       }
@@ -153,7 +178,7 @@ export default class WebBrowserView extends WebContentsView {
         this.#analyzePageAbortController.abort();
         this.#analyzePageAbortController = null;
       }
-      if (!url.startsWith(PATREON_URL)) {
+      if (!this.#isPatreonOfficialURL(url)) {
         if (isMainFrame) {
           this.#emitPageNavigatedEvent(url);
           this.#analyzePageAbortController = new AbortController();
@@ -217,7 +242,7 @@ export default class WebBrowserView extends WebContentsView {
       if (!url || url.startsWith("about:") || this.#isCloudflareChallengePage(url)) {
         return;
       }
-      if (!url.startsWith(PATREON_URL)) {
+      if (!this.#isPatreonOfficialURL(url)) {
         if (this.#analyzePageAbortController) {
           this.#analyzePageAbortController.abort();
         }
@@ -248,11 +273,35 @@ export default class WebBrowserView extends WebContentsView {
       await this.#analyzePageAndEmit(url);
     });
     this.webContents.on("did-create-window", async (win, details) => {
-      if (details.url.startsWith(PATREON_URL)) {
+      if (this.#isPatreonOfficialURL(details.url)) {
         win.close();
         this.#lastLoadedURL = this.#normalizeNavigatedURL(details.url);
         await this.#loadURL(details.url);
+        return;
       }
+      this.#attachNavigationGuards(win.webContents);
+      win.webContents.setWindowOpenHandler((popupDetails) => {
+        if (this.#isPatreonOfficialURL(popupDetails.url)) {
+          this.#lastLoadedURL = this.#normalizeNavigatedURL(popupDetails.url);
+          void this.#loadURL(popupDetails.url);
+          return { action: "deny" };
+        }
+        if (
+          popupDetails.url === "about:blank" ||
+          this.#isAllowedNavigationURL(popupDetails.url)
+        ) {
+          return {
+            action: "allow",
+            overrideBrowserWindowOptions: {
+              webPreferences: this.#getPopupWebPreferences()
+            }
+          };
+        }
+        console.warn(
+          `WebBrowserView: blocked nested popup to disallowed URL "${popupDetails.url}"`
+        );
+        return { action: "deny" };
+      });
     });
     this.webContents.on(
       "did-fail-load",
@@ -386,11 +435,15 @@ export default class WebBrowserView extends WebContentsView {
   }
 
   #isCloudflareChallengePage(url: string) {
-    const qs = new URLSearchParams(new URL(url).search);
-    for (const param of qs.keys()) {
-      if (param.startsWith("__cf_chl_") || param.startsWith("cf_clearance")) {
-        return true;
+    try {
+      const qs = new URLSearchParams(new URL(url).search);
+      for (const param of qs.keys()) {
+        if (param.startsWith("__cf_chl_") || param.startsWith("cf_clearance")) {
+          return true;
+        }
       }
+    } catch {
+      return false;
     }
     return false;
   }

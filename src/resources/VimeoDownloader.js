@@ -3,7 +3,7 @@ const entities = require('entities');
 
 class VimeoDownloader extends EmbedlyDownloader {
   constructor() {
-    super("Vimeo", "player.vimeo.com");
+    super("Vimeo", "player.vimeo.com", ["vimeo.com"]);
   }
 
   // Override
@@ -13,6 +13,10 @@ class VimeoDownloader extends EmbedlyDownloader {
       const match = regex.exec(html);
       if (match && match[1]) {
         const url = entities.decodeHTML(match[1]);
+        if (!this.isAllowedProviderURL(url)) {
+          console.warn("Blocked disallowed Vimeo player URL:", url);
+          return null;
+        }
         console.log("Found Vimeo player URL from embed HTML:", url);
         return url;
       }

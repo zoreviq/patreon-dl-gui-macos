@@ -2,7 +2,7 @@ const EmbedlyDownloader = require("./EmbedlyDownloader");
 
 class SproutVideoDownloader extends EmbedlyDownloader {
   constructor() {
-    super("SproutVideo", "videos.sproutvideo.com");
+    super("SproutVideo", "videos.sproutvideo.com", ["sproutvideo.com"]);
   }
 }
 

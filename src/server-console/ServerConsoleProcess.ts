@@ -60,6 +60,10 @@ export default class ServerConsoleProcess extends ProcessBase<"serverConsole"> {
     this.#promptDelete = true;
   }
 
+  protected isTrustedIpcSender(sender: Electron.WebContents): boolean {
+    return sender === this.win.webContents;
+  }
+
   protected setAppMenu() {
     const lang = getLanguage();
     const t = (key: Parameters<typeof translate>[1], params?: Record<string, string | number>) =>

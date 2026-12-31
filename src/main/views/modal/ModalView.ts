@@ -12,11 +12,24 @@ export default class ModalView extends WebContentsView {
   constructor() {
     super({
       webPreferences: {
-        sandbox: false,
-        preload: path.join(__dirname, "modal-view-preload.mjs")
+        sandbox: true,
+        contextIsolation: true,
+        nodeIntegration: false,
+        preload: path.join(__dirname, "modal-view-preload.cjs")
       }
     });
     this.setBackgroundColor("#00000000");
+    this.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+    this.webContents.on("will-navigate", (e, url) => {
+      if (
+        MODAL_VIEW_VITE_DEV_SERVER_URL &&
+        url.startsWith(MODAL_VIEW_VITE_DEV_SERVER_URL)
+      ) {
+        return;
+      }
+      e.preventDefault();
+      console.warn(`Blocked unexpected navigation in ModalView to "${url}"`);
+    });
   }
 
   openDevTools() {

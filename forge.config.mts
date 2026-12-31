@@ -171,13 +171,41 @@ const config: ForgeConfig = {
         if (!fs.existsSync(appDir)) {
           fs.mkdirSync(appDir, { recursive: true });
         }
-        fs.writeFileSync(`${appDir}/package.json`, JSON.stringify({
-          dependencies: {
-            "undici": "^7.30.5",
-            "patreon-dl": "^3.9.0"
-          }
-        }, null, 2));
-        execSync('npm install --omit=dev', { cwd: appDir, stdio: 'inherit' });
+        const runtimeDepsDir = path.join(__dirname, 'misc/runtime-deps');
+        const runtimePkgPath = path.join(runtimeDepsDir, 'package.json');
+        const runtimeLockPath = path.join(runtimeDepsDir, 'package-lock.json');
+        const runtimePkg = JSON.parse(
+          fs.readFileSync(runtimePkgPath, 'utf8')
+        ) as { dependencies: Record<string, string> };
+        const undiciVersion = (
+          JSON.parse(
+            fs.readFileSync(
+              path.join(__dirname, 'node_modules/undici/package.json'),
+              'utf8'
+            )
+          ) as { version: string }
+        ).version;
+        const patreonDlVersion = (
+          JSON.parse(
+            fs.readFileSync(
+              path.join(__dirname, 'node_modules/patreon-dl/package.json'),
+              'utf8'
+            )
+          ) as { version: string }
+        ).version;
+        if (
+          runtimePkg.dependencies['undici'] !== undiciVersion ||
+          runtimePkg.dependencies['patreon-dl'] !== patreonDlVersion
+        ) {
+          throw new Error(
+            `misc/runtime-deps/package.json is out of sync with root node_modules ` +
+              `(expected undici=${undiciVersion}, patreon-dl=${patreonDlVersion}). ` +
+              `Update misc/runtime-deps/package.json and regenerate misc/runtime-deps/package-lock.json.`
+          );
+        }
+        fs.copyFileSync(runtimePkgPath, path.join(appDir, 'package.json'));
+        fs.copyFileSync(runtimeLockPath, path.join(appDir, 'package-lock.json'));
+        execSync('npm ci --omit=dev', { cwd: appDir, stdio: 'inherit' });
         // Rebuild better-sqlite3 against the exact packaged Electron ABI & arch
         const electronRebuildBin = path.join(
           __dirname,
@@ -187,6 +215,7 @@ const config: ForgeConfig = {
           `"${electronRebuildBin}" --version ${electronVersion} --arch ${targetArch} --module-dir "${appDir}" --only better-sqlite3`,
           { cwd: __dirname, stdio: 'inherit' }
         );
+        fs.rmSync(path.join(appDir, 'package-lock.json'), { force: true });
         // Ensure helper binary stays executable on POSIX platforms
         const embedBin = path.join(appDir, 'bin', 'patreon-dl-embed');
         if (fs.existsSync(embedBin)) {

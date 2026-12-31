@@ -4,6 +4,36 @@ import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeRaw from "rehype-raw";
 
+const ALLOWED_HELP_ELEMENTS = [
+  "p",
+  "br",
+  "strong",
+  "em",
+  "del",
+  "code",
+  "pre",
+  "blockquote",
+  "ul",
+  "ol",
+  "li",
+  "table",
+  "thead",
+  "tbody",
+  "tr",
+  "th",
+  "td",
+  "a",
+  "div",
+  "span",
+  "h1",
+  "h2",
+  "h3",
+  "h4",
+  "h5",
+  "h6",
+  "hr"
+];
+
 function HelpModal() {
   const [contents, setContents] = useState<string | null>(null);
   const [show, setShow] = useState(false);
@@ -77,6 +107,7 @@ function HelpModal() {
           <Markdown
             remarkPlugins={[remarkGfm]}
             rehypePlugins={[rehypeRaw]}
+            allowedElements={ALLOWED_HELP_ELEMENTS}
             components={{ a: renderLink }}
           >
             {contents}

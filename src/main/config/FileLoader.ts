@@ -19,7 +19,9 @@ import type {
 } from "patreon-dl";
 import { DateTime } from "patreon-dl";
 import path from "path";
-import { existsSync } from "fs";
+import { existsSync, statSync } from "fs";
+
+const MAX_CONFIG_FILE_BYTES = 1024 * 1024;
 import { dirname } from "path";
 import { fileURLToPath } from "url";
 import { normalizeMaxVideoResolution } from "../util/Config";
@@ -331,6 +333,10 @@ export function loadUIConfigFromFile(
 ): LoadFileResult {
   const parser = new ConfigParser();
   try {
+    const stat = statSync(filePath);
+    if (stat.size > MAX_CONFIG_FILE_BYTES) {
+      throw new Error(translate(getLanguage(), "loader.fileTooLarge"));
+    }
     parser.read(filePath);
   } catch (error: unknown) {
     return {
@@ -389,7 +395,7 @@ export function loadUIConfigFromFile(
     section: S,
     prop: FileConfigProp<S>
   ) => {
-    const v = parser.get(section, prop);
+    const v = parser.get(section, prop, true);
     return __stripQuotes(v);
   };
 
@@ -1054,9 +1060,14 @@ export function loadUIConfigFromFile(
 
   config.downloader.target.inputMode = "browser";
   config.downloader.cookie.inputMode = "browser";
-  config["support.data"].appliedProxySettings.url = config.request["proxy.url"];
-  config["support.data"].appliedProxySettings.rejectUnauthorizedTLS =
-    config.request["proxy.reject.unauthorized.tls"];
+  if (options?.trusted) {
+    config["support.data"].appliedProxySettings.url = config.request["proxy.url"];
+    config["support.data"].appliedProxySettings.rejectUnauthorizedTLS =
+      config.request["proxy.reject.unauthorized.tls"];
+  } else {
+    config["support.data"].appliedProxySettings.url = "";
+    config["support.data"].appliedProxySettings.rejectUnauthorizedTLS = true;
+  }
 
   const embedDownloaderPrefix = "embed.downloader.";
   const handledEmbedDownloaders = ["youtube", "vimeo", "sproutvideo"];
@@ -1065,11 +1076,21 @@ export function loadUIConfigFromFile(
     .map((s) => s.substring(embedDownloaderPrefix.length))
     .filter((s) => s && !handledEmbedDownloaders.includes(s))
     .map((provider) => {
-      const exec = __stripQuotes(parser.get(`${embedDownloaderPrefix}${provider}`, "exec")) ?? '';
+      const exec = __stripQuotes(parser.get(`${embedDownloaderPrefix}${provider}`, "exec", true)) ?? '';
       return { provider, exec };
     });
 
   if (!options?.trusted) {
+    config.downloader["no.prompt"] = false;
+    const hasUntrustedProxy =
+      Boolean(config.request["proxy.url"].trim()) ||
+      !config.request["proxy.reject.unauthorized.tls"];
+    if (hasUntrustedProxy) {
+      allMessages.unshift({
+        type: "warn",
+        text: translate(getLanguage(), "loader.untrustedProxyWarning")
+      });
+    }
     const hasCustomCommands =
       Boolean(config.downloader["path.to.ffmpeg"].trim()) ||
       Boolean(config.downloader["path.to.deno"].trim()) ||
@@ -1078,16 +1099,19 @@ export function loadUIConfigFromFile(
       (config["embed.downloader.vimeo"].type === "custom" &&
         Boolean(config["embed.downloader.vimeo"].exec.trim())) ||
       Boolean(config["embed.downloader.vimeo"]["helper.ytdlp.path"].trim()) ||
+      Boolean(config["embed.downloader.vimeo"]["helper.ytdlp.args"].trim()) ||
       (config["embed.downloader.sproutvideo"].type === "custom" &&
         Boolean(config["embed.downloader.sproutvideo"].exec.trim())) ||
       Boolean(
         config["embed.downloader.sproutvideo"]["helper.ytdlp.path"].trim()
       ) ||
+      Boolean(
+        config["embed.downloader.sproutvideo"]["helper.ytdlp.args"].trim()
+      ) ||
       config["embed.downloader.others"].entries.some(
         (e) => e.exec.trim().length > 0
       );
     if (hasCustomCommands) {
-      config.downloader["no.prompt"] = false;
       allMessages.unshift({
         type: "warn",
         text: translate(getLanguage(), "loader.customCommandsWarning")

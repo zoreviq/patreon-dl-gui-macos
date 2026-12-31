@@ -385,6 +385,11 @@ export const zhCN: Record<TranslationKey, string> = {
   "tools.errNonHttpsRedirect": "拒绝跳转到非 HTTPS 地址：{url}",
   "tools.errHttpStatus": "从 {url} 下载失败（HTTP {status}）",
   "tools.errNoDownloadUrl": "所有下载地址均请求失败",
+  "tools.errDownloadTooLarge": "下载已中止：文件体积超出安全限制",
+  "tools.errTooManyRedirects": "下载重定向次数过多：{url}",
+  "tools.errInvalidBinary": "下载的 {name} 文件不是有效的 macOS 可执行程序",
+  "tools.errChecksumFetch": "无法获取 {name} 的官方 SHA-256 校验值",
+  "tools.errChecksumMismatch": "{name} 的 SHA-256 完整性校验未通过",
 
   // DownloaderModal
   "downloader.initError": "无法初始化下载器",
@@ -469,6 +474,7 @@ export const zhCN: Record<TranslationKey, string> = {
   "server.errNameRequired": "请输入服务名称",
   "server.errDataDirRequired": "请指定保存目录",
   "server.errPortInvalid": "端口号必须在 1024 到 65535 之间",
+  "server.lanNotice": "运行中的服务会在当前局域网内免密开放访问（便于同一网络下的手机、平板浏览）。请勿在不可信的公共 Wi-Fi 下启动服务，也不要挂载来源不明的外部归档目录。",
 
   // Native Electron dialogs
   "dialog.confirm": "确认",
@@ -515,6 +521,8 @@ export const zhCN: Record<TranslationKey, string> = {
   "loader.invalidUrl": "解析 URL“{value}”出错：{error}",
   "loader.saveFailed": "将配置写入“{filePath}”时出错：{error}",
   "loader.customCommandsWarning": "此配置文件包含自定义可执行路径或外部命令，已强制重新开启下载前确认提示——请仅运行来自可信来源的配置。",
+  "loader.untrustedProxyWarning": "此配置文件包含自定义代理或关闭 TLS 证书校验设置。为保障安全，未向内置浏览器自动启用该代理——如确认来源可信，请前往「网络 → 代理」核对后点击应用。",
+  "loader.fileTooLarge": "配置文件超过允许的最大体积（1 MB）",
 
   // Help loader errors
   "help.errInvalidPath": "无效的帮助文件路径：[{section}] {prop}",
