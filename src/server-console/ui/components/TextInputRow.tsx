@@ -2,6 +2,7 @@ import { useCallback, useRef } from "react";
 import { Button, Col, Form, InputGroup, Row } from "react-bootstrap";
 import classNames from "classnames";
 import type { AccessibilityProps, HelpProps } from "../../../common/ui";
+import { useLanguage } from "../../../common/ui/contexts/LanguageProvider";
 import HelpIcon from "./HelpIcon";
 
 type InputValueType = "text" | "number" | "dir" | "file";
@@ -30,6 +31,7 @@ function TextInputRow<T extends InputValueType>(props: TextInputRowProps<T>) {
     error,
     helpTooltip
   } = props;
+  const { t } = useLanguage();
   const textboxRef = useRef<HTMLInputElement | null>(null);
 
   const textbox = (
@@ -49,7 +51,7 @@ function TextInputRow<T extends InputValueType>(props: TextInputRowProps<T>) {
   const openFSChooser = useCallback(async (type: "dir" | "file") => {
     const result = await window.serverConsoleAPI.invoke("openFSChooser", {
       properties: type === "dir" ? ["openDirectory"] : ["openFile"],
-      title: type === "dir" ? "Choose directory" : "Choose file"
+      title: type === "dir" ? t("common.chooseDirectory") : t("common.chooseFile")
     });
     if (result.canceled) {
       return;
@@ -58,7 +60,7 @@ function TextInputRow<T extends InputValueType>(props: TextInputRowProps<T>) {
       nativeSetter?.call(textboxRef.current, result.filePath);
       textboxRef.current.dispatchEvent(new Event("change", { bubbles: true }));
     }
-  }, []);
+  }, [t]);
 
   let textboxContainer;
   switch (type) {
@@ -75,7 +77,7 @@ function TextInputRow<T extends InputValueType>(props: TextInputRowProps<T>) {
             size="sm"
             variant={error ? "danger" : undefined}
             onClick={() => openFSChooser(type)}
-            aria-label="Choose directory"
+            aria-label={type === "dir" ? t("common.chooseDirectory") : t("common.chooseFile")}
           >
             <span
               className="fs-6 material-icons"

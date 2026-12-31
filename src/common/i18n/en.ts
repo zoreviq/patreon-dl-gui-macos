@@ -41,9 +41,23 @@ export const en = {
   "common.copied": "Copied to clipboard",
   "common.toggleLanguage": "中文",
   "common.toggleLanguageTooltip": "Switch to Simplified Chinese",
+  "common.insertLabel": "Insert:",
+  "common.insertFieldAria": "Insert {label}",
+  "common.chooseDirectory": "Choose directory",
+  "common.chooseFile": "Choose file",
+  "common.moreInfoLink": "More info.",
+  "common.moreInfoAria": "More information",
+
+  // Editor
+  "editor.untitled": "Untitled",
+  "editor.untitledNumbered": "Untitled-{num}",
 
   // Menu
   "menu.aboutApp": "About {appName}",
+  "menu.services": "Services",
+  "menu.hideApp": "Hide {appName}",
+  "menu.hideOthers": "Hide Others",
+  "menu.showAll": "Show All",
   "menu.quitApp": "Quit {appName}",
   "menu.file": "&File",
   "menu.new": "&New",
@@ -58,6 +72,12 @@ export const en = {
   "menu.resetDefaultSettings": "Reset",
   "menu.exit": "E&xit",
   "menu.edit": "&Edit",
+  "menu.undo": "Undo",
+  "menu.redo": "Redo",
+  "menu.cut": "Cut",
+  "menu.copy": "Copy",
+  "menu.paste": "Paste",
+  "menu.selectAll": "Select All",
   "menu.run": "&Run",
   "menu.startDownload": "Start &Download",
   "menu.youtubeConfigurator": "YouTube Configurator",
@@ -65,6 +85,9 @@ export const en = {
   "menu.openServerConsole": "Open Server Console (Browse Downloads)",
   "menu.language": "Language / 语言",
   "menu.window": "Window",
+  "menu.minimize": "Minimize",
+  "menu.zoom": "Zoom",
+  "menu.closeWindow": "Close Window",
   "menu.help": "&Help",
   "menu.showHelpIcons": "Show Help &Icons",
   "menu.about": "About",
@@ -86,6 +109,7 @@ export const en = {
   "browser.reload": "Reload page",
   "browser.home": "Go to Patreon homepage",
   "browser.settings": "Settings",
+  "browser.loadFailed": 'Failed to load URL "{url}" with error: {code}{description}',
 
   // Main tabs
   "tab.include": "Include",
@@ -122,6 +146,12 @@ export const en = {
   "capture.pause": "Pause capture",
   "capture.noTarget": "No target identified",
   "capture.noCookie": "No cookie found",
+  "capture.targetPost": "Post #{id}",
+  "capture.targetCollection": "Posts in collection #{id}",
+  "capture.targetUser": 'Posts by user "{vanity}"',
+  "capture.targetUserId": "Posts by user #{id}",
+  "capture.targetProduct": "Product #{id}",
+  "capture.targetShop": 'Shop of user "{vanity}"',
 
   // IncludeBox
   "include.general": "General",
@@ -150,6 +180,8 @@ export const en = {
   "include.inTier": "In tier",
   "include.inTierTooltip": "Restrict posts downloaded by the tier(s) they belong to.",
   "include.noTierInfo": "No tier information available",
+  "include.tierPublic": "Public",
+  "include.tierFallback": "Tier #{id}",
   "include.containing": "Containing",
   "include.containingTooltip": "Restrict posts downloaded by the type of media they contain.",
   "include.published": "Published",
@@ -171,6 +203,39 @@ export const en = {
   "output.infoFileExists": "Info file exists",
   "output.infoAPIFileExists": "Info API file exists",
   "output.fileExistsTooltip": "The action to take if file already exists.",
+
+  // Insertable variable chips
+  "insertable.creatorVanity": "creator vanity",
+  "insertable.creatorName": "creator name",
+  "insertable.creatorId": "creator id",
+  "insertable.campaignName": "campaign name",
+  "insertable.campaignId": "campaign id",
+  "insertable.contentId": "content id",
+  "insertable.slug": "slug",
+  "insertable.name": "name",
+  "insertable.type": "type",
+  "insertable.publishDate": "publish date",
+  "insertable.mediaId": "media id",
+  "insertable.defaultFilename": "default filename",
+  "insertable.index": "index",
+  "insertable.variant": "variant",
+  "insertable.sourceType": "source type",
+  "insertable.sourceId": "source id",
+  "insertable.sourceTitle": "source title",
+  "insertable.sourceDate": "source date",
+  "insertable.postId": "post id",
+  "insertable.postUrl": "post url",
+  "insertable.provider": "provider",
+  "insertable.providerUrl": "provider url",
+  "insertable.contentUrl": "content url",
+  "insertable.subject": "subject",
+  "insertable.embedHtml": "embed html",
+  "insertable.cookie": "cookie",
+  "insertable.destDir": "destination directory",
+  "insertable.outDir": "out dir",
+  "insertable.targetUrlPath": "target url pathname",
+  "insertable.logDate": "log date",
+  "insertable.logLevel": "log level",
 
   // EmbedsBox & EmbedDownloaderList
   "embeds.others": "Others",
@@ -219,6 +284,7 @@ export const en = {
   "network.proxyUrlTooltip": "URL of proxy server",
   "network.rejectUnauthorized": "Reject unauthorized TLS",
   "network.rejectUnauthorizedTooltip": "Reject servers with invalid certificates",
+  "network.invalidProxyProtocol": 'Proxy protocol must be one of "http", "https", "socks4", "socks5"',
 
   // LoggingBox
   "logging.consoleLogger": "Console logger",
@@ -246,6 +312,10 @@ export const en = {
   "logging.filenameTooltip": "The filename of the log file. Can be a fixed name or string pattern.",
   "logging.ifFileExists": "If file exists",
   "logging.ifFileExistsTooltip": "The action to take if log file already exists.",
+  "logging.levelDebug": "Debug",
+  "logging.levelInfo": "Info",
+  "logging.levelWarn": "Warn",
+  "logging.levelError": "Error",
 
   // OtherBox
   "other.pathToFFmpeg": "Path to FFmpeg",
@@ -287,6 +357,14 @@ export const en = {
   "tools.installFailed": "Failed to install {name}: {message}",
   "tools.removedToast": "Removed managed {name}",
   "tools.removeFailed": "Failed to remove {name}: {message}",
+  "tools.progressDownloading": "Downloading {name}...",
+  "tools.progressDownloadingPercent": "Downloading {name}... {percent}%",
+  "tools.progressExtracting": "Extracting {name}...",
+  "tools.progressVerifying": "Verifying {name}...",
+  "tools.progressDone": "{name} installed.",
+  "tools.errMacOnly": "In-app tool download is currently supported on macOS only.",
+  "tools.errArchiveMissing": 'Archive did not contain "{name}" binary.',
+  "tools.errVerifyFailed": "Downloaded {name} binary failed verification.",
 
   // DownloaderModal
   "downloader.initError": "Could not create downloader instance",
@@ -299,6 +377,13 @@ export const en = {
   "downloader.startingShortly": "Download will begin shortly...",
   "downloader.wrapText": "Wrap text",
   "downloader.clearMessages": "Clear messages",
+  "downloader.logFile": "Log file: {path}",
+  "downloader.configHeader": "Downloader config",
+  "downloader.exitedError": "Downloader exited with uncaught error: {error}",
+  "downloader.exitedAborted": "Downloader exited due to abort",
+  "downloader.exited": "Downloader exited",
+  "downloader.noTargetUrl": "No target URL",
+  "downloader.errorPrefix": "Error: {error}",
 
   // ConfirmSaveModal & PreviewModal
   "confirmSave.prompt": "Overwrite existing file with the following contents?",
@@ -358,6 +443,10 @@ export const en = {
   "server.errStartMsg": "The start process returned the following error:",
   "server.errStopTitle": "Failed to stop server",
   "server.errStopMsg": "The stop process returned the following error:",
+  "server.windowTitle": "Server Console - {appName}",
+  "server.errNameRequired": "Server name is required",
+  "server.errDataDirRequired": "Data directory must be specified",
+  "server.errPortInvalid": "Port number must be between 1024 and 65535 (inclusive)",
 
   // Native Electron dialogs
   "dialog.confirm": "Confirm",
@@ -379,7 +468,24 @@ export const en = {
   "dialog.launchServerConsoleError": "Failed to launch Server Console: {error}",
   "dialog.licensesNotFound": "THIRD_PARTY_LICENSES.md was not found.",
   "dialog.deleteServerTitle": "Delete server",
-  "dialog.deleteServerMessage": 'Are you sure you want to delete the server "{name}"?'
+  "dialog.deleteServerMessage": 'Are you sure you want to delete the server "{name}"?',
+  "dialog.openFileTitle": "Open file",
+  "dialog.saveFileTitle": "Save",
+
+  // Config loader / saver alerts
+  "loader.unknownValue": 'Unknown value "{value}" - must be one of {options}',
+  "loader.invalidNumber": 'Invalid value "{value}" - must be a number',
+  "loader.invalidOption": 'Invalid value "{value}" - must be one of {options}',
+  "loader.invalidDate": 'Error parsing date value "{value}": {error}',
+  "loader.unrecognizedValue": 'Unrecognized value "{value}"',
+  "loader.multipleTargets": "Multiple target URLs not supported. Only the first one will be used.",
+  "loader.targetFilesUnsupported": "Target files are not supported",
+  "loader.invalidTarget": 'Target "{value}" is invalid',
+  "loader.loadFailed": 'Could not load config from "{filePath}": {error}',
+  "loader.sectionUnsupported": "[{section}]: Skipped - not supported",
+  "loader.propUnsupported": "[{section}]->{prop}: Skipped - not supported",
+  "loader.invalidUrl": 'Error parsing URL "{value}": {error}',
+  "loader.saveFailed": 'Error writing config to "{filePath}": {error}'
 } as const;
 
 export type TranslationKey = keyof typeof en;

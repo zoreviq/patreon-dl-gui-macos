@@ -9,6 +9,7 @@ import { Button, Col, Form, InputGroup, Row } from "react-bootstrap";
 import classNames from "classnames";
 import type { AccessibilityProps, HelpProps } from "../../../../common/ui";
 import { createHelpIcon } from "./Common";
+import { useLanguage } from "../../../../common/ui/contexts/LanguageProvider";
 import _ from "lodash";
 
 type InputValueType = "text" | "number" | "dir" | "file" | "any";
@@ -44,6 +45,7 @@ function TextInputRow<
   T extends InputValueType = "text"
 >(props: TextInputRowProps<S, T>) {
   const { config, setConfigValue } = useConfig();
+  const { t } = useLanguage();
   const {
     as = "row",
     type = "text",
@@ -109,14 +111,14 @@ function TextInputRow<
     async (type: "dir" | "file") => {
       const result = await window.mainAPI.invoke("openFSChooser", {
         properties: type === "dir" ? ["openDirectory"] : ["openFile"],
-        title: type === "dir" ? "Choose directory" : "Choose file"
+        title: type === "dir" ? t("common.chooseDirectory") : t("common.chooseFile")
       });
       if (result.canceled) {
         return;
       }
       _setConfigValue(result.filePath);
     },
-    [_setConfigValue]
+    [_setConfigValue, t]
   );
 
   let textboxContainer;
@@ -134,7 +136,7 @@ function TextInputRow<
           <Button
             size="sm"
             onClick={() => openFSChooser(type)}
-            aria-label="Choose directory"
+            aria-label={type === "dir" ? t("common.chooseDirectory") : t("common.chooseFile")}
           >
             <span
               className="fs-6 material-icons"
@@ -167,7 +169,7 @@ function TextInputRow<
       href="#"
       className="insertable p-0 link-info mx-1 text-nowrap"
       onClick={() => insertField(value)}
-      aria-label={`Insert ${label}`}
+      aria-label={t("common.insertFieldAria", { label })}
     >
       {label}
     </a>
@@ -177,7 +179,7 @@ function TextInputRow<
   if (insertableLinks && insertableLinks.length > 0) {
     insertablesContainer = (
       <div className="d-flex pb-2 insertable">
-        <div className="pe-2">Insert:</div>
+        <div className="pe-2">{t("common.insertLabel")}</div>
         <div className="d-flex flex-wrap">{insertableLinks}</div>
       </div>
     );

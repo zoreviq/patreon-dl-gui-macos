@@ -35,24 +35,27 @@ function getEmbedsBoxState(config: UIConfig): EmbedsBoxState {
   return state;
 }
 
-const EXEC_INSERTABLES = [
-  { value: "{post.id}", label: "post id" },
-  { value: "{post.url}", label: "post url" },
-  { value: "{embed.provider}", label: "provider" },
-  { value: "{embed.provider.url}", label: "provider url" },
-  { value: "{embed.url}", label: "content url" },
-  { value: "{embed.subject}", label: "subject" },
-  { value: "{embed.html}", label: "embed html" },
-  { value: "{cookie}", label: "cookie" },
-  { value: "{dest.dir}", label: "destination directory" }
-];
-
 function EmbedsBox() {
   const { config } = useConfig();
   const { youtubeConnectionStatus } = useEditor();
   const { configureYouTube } = useCommands();
   const { t } = useLanguage();
   const state = getEmbedsBoxState(config);
+
+  const execInsertables = useMemo(
+    () => [
+      { value: "{post.id}", label: t("insertable.postId") },
+      { value: "{post.url}", label: t("insertable.postUrl") },
+      { value: "{embed.provider}", label: t("insertable.provider") },
+      { value: "{embed.provider.url}", label: t("insertable.providerUrl") },
+      { value: "{embed.url}", label: t("insertable.contentUrl") },
+      { value: "{embed.subject}", label: t("insertable.subject") },
+      { value: "{embed.html}", label: t("insertable.embedHtml") },
+      { value: "{cookie}", label: t("insertable.cookie") },
+      { value: "{dest.dir}", label: t("insertable.destDir") }
+    ],
+    [t]
+  );
 
   const ytConnectionStatusEl = useMemo(() => {
     if (!youtubeConnectionStatus) {
@@ -149,7 +152,7 @@ function EmbedsBox() {
               <TextInputRow
                 config={["embed.downloader.youtube", "exec"]}
                 label={t("embeds.externalCommandLabel")}
-                insertables={EXEC_INSERTABLES}
+                insertables={execInsertables}
                 helpTooltip={t("embeds.ytExternalTooltip")}
                 helpHasMoreInfo
               />
@@ -196,7 +199,7 @@ function EmbedsBox() {
               <TextInputRow
                 config={["embed.downloader.vimeo", "exec"]}
                 label={t("embeds.externalCommandLabel")}
-                insertables={EXEC_INSERTABLES}
+                insertables={execInsertables}
                 helpTooltip={t("embeds.vimeoExternalTooltip")}
                 helpHasMoreInfo
               />
@@ -247,7 +250,7 @@ function EmbedsBox() {
               <TextInputRow
                 config={["embed.downloader.sproutvideo", "exec"]}
                 label={t("embeds.externalCommandLabel")}
-                insertables={EXEC_INSERTABLES}
+                insertables={execInsertables}
                 helpTooltip={t("embeds.sproutExternalTooltip")}
                 helpHasMoreInfo
               />
@@ -259,7 +262,7 @@ function EmbedsBox() {
         </Tab>
       </Tabs>
     );
-  }, [state, ytConnectionStatusEl, t]);
+  }, [state, ytConnectionStatusEl, t, execInsertables]);
 }
 
 export default EmbedsBox;

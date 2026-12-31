@@ -43,9 +43,23 @@ export const zhCN: Record<TranslationKey, string> = {
   "common.copied": "已复制到剪贴板",
   "common.toggleLanguage": "EN",
   "common.toggleLanguageTooltip": "切换到英文 (Switch to English)",
+  "common.insertLabel": "插入：",
+  "common.insertFieldAria": "插入 {label}",
+  "common.chooseDirectory": "选择文件夹",
+  "common.chooseFile": "选择文件",
+  "common.moreInfoLink": "查看详情",
+  "common.moreInfoAria": "更多信息",
+
+  // Editor
+  "editor.untitled": "未命名",
+  "editor.untitledNumbered": "未命名-{num}",
 
   // Menu
   "menu.aboutApp": "关于 {appName}",
+  "menu.services": "服务",
+  "menu.hideApp": "隐藏 {appName}",
+  "menu.hideOthers": "隐藏其他",
+  "menu.showAll": "全部显示",
   "menu.quitApp": "退出 {appName}",
   "menu.file": "文件",
   "menu.new": "新建",
@@ -60,6 +74,12 @@ export const zhCN: Record<TranslationKey, string> = {
   "menu.resetDefaultSettings": "重置默认设置",
   "menu.exit": "退出",
   "menu.edit": "编辑",
+  "menu.undo": "撤销",
+  "menu.redo": "重做",
+  "menu.cut": "剪切",
+  "menu.copy": "复制",
+  "menu.paste": "粘贴",
+  "menu.selectAll": "全选",
   "menu.run": "运行",
   "menu.startDownload": "开始下载",
   "menu.youtubeConfigurator": "YouTube 账号配置",
@@ -67,6 +87,9 @@ export const zhCN: Record<TranslationKey, string> = {
   "menu.openServerConsole": "打开离线浏览控制台（浏览已下载内容）",
   "menu.language": "Language / 语言",
   "menu.window": "窗口",
+  "menu.minimize": "最小化",
+  "menu.zoom": "缩放",
+  "menu.closeWindow": "关闭窗口",
   "menu.help": "帮助",
   "menu.showHelpIcons": "显示帮助图标",
   "menu.about": "关于",
@@ -88,6 +111,7 @@ export const zhCN: Record<TranslationKey, string> = {
   "browser.reload": "刷新页面",
   "browser.home": "返回 Patreon 首页",
   "browser.settings": "浏览器设置",
+  "browser.loadFailed": '无法加载页面“{url}”（错误：{code}{description}）',
 
   // Main tabs
   "tab.include": "包含内容",
@@ -124,6 +148,12 @@ export const zhCN: Record<TranslationKey, string> = {
   "capture.pause": "暂停捕获",
   "capture.noTarget": "未识别到下载目标",
   "capture.noCookie": "未获取到 Cookie",
+  "capture.targetPost": "帖子 #{id}",
+  "capture.targetCollection": "合集 #{id} 中的帖子",
+  "capture.targetUser": "创作者“{vanity}”的全部帖子",
+  "capture.targetUserId": "创作者 #{id} 的全部帖子",
+  "capture.targetProduct": "商品 #{id}",
+  "capture.targetShop": "创作者“{vanity}”的商店",
 
   // IncludeBox
   "include.general": "常规",
@@ -152,6 +182,8 @@ export const zhCN: Record<TranslationKey, string> = {
   "include.inTier": "订阅等级",
   "include.inTierTooltip": "仅下载属于指定订阅等级（Tier）的帖子。",
   "include.noTierInfo": "暂无订阅等级信息",
+  "include.tierPublic": "公开",
+  "include.tierFallback": "等级 #{id}",
   "include.containing": "包含媒体类型",
   "include.containingTooltip": "仅下载包含指定类型媒体的帖子。",
   "include.published": "发布时间",
@@ -173,6 +205,39 @@ export const zhCN: Record<TranslationKey, string> = {
   "output.infoFileExists": "信息文件已存在",
   "output.infoAPIFileExists": "API 文件已存在",
   "output.fileExistsTooltip": "当本地已存在同名文件时的处理方式。",
+
+  // Insertable variable chips
+  "insertable.creatorVanity": "创作者标识",
+  "insertable.creatorName": "创作者名称",
+  "insertable.creatorId": "创作者 ID",
+  "insertable.campaignName": "主页名称",
+  "insertable.campaignId": "主页 ID",
+  "insertable.contentId": "内容 ID",
+  "insertable.slug": "短链接名",
+  "insertable.name": "名称",
+  "insertable.type": "类型",
+  "insertable.publishDate": "发布日期",
+  "insertable.mediaId": "媒体 ID",
+  "insertable.defaultFilename": "默认文件名",
+  "insertable.index": "序号",
+  "insertable.variant": "变体",
+  "insertable.sourceType": "来源类型",
+  "insertable.sourceId": "来源 ID",
+  "insertable.sourceTitle": "来源标题",
+  "insertable.sourceDate": "来源日期",
+  "insertable.postId": "帖子 ID",
+  "insertable.postUrl": "帖子链接",
+  "insertable.provider": "平台名称",
+  "insertable.providerUrl": "平台链接",
+  "insertable.contentUrl": "内容链接",
+  "insertable.subject": "标题",
+  "insertable.embedHtml": "嵌入 HTML",
+  "insertable.cookie": "Cookie",
+  "insertable.destDir": "保存目录",
+  "insertable.outDir": "输出目录",
+  "insertable.targetUrlPath": "目标链接路径",
+  "insertable.logDate": "日志日期",
+  "insertable.logLevel": "日志级别",
 
   // EmbedsBox & EmbedDownloaderList
   "embeds.others": "其他",
@@ -221,6 +286,7 @@ export const zhCN: Record<TranslationKey, string> = {
   "network.proxyUrlTooltip": "代理服务器 URL（如 http://127.0.0.1:7890 或 socks5://...）",
   "network.rejectUnauthorized": "拒绝无效 TLS 证书",
   "network.rejectUnauthorizedTooltip": "是否拒绝使用自签名或无效证书的代理服务器。",
+  "network.invalidProxyProtocol": '代理协议必须是 "http"、"https"、"socks4" 或 "socks5" 之一',
 
   // LoggingBox
   "logging.consoleLogger": "控制台日志",
@@ -248,6 +314,10 @@ export const zhCN: Record<TranslationKey, string> = {
   "logging.filenameTooltip": "日志文件名，支持固定名称或变量模板。",
   "logging.ifFileExists": "文件已存在时",
   "logging.ifFileExistsTooltip": "日志文件已存在时的处理方式。",
+  "logging.levelDebug": "Debug（调试）",
+  "logging.levelInfo": "Info（信息）",
+  "logging.levelWarn": "Warn（警告）",
+  "logging.levelError": "Error（错误）",
 
   // OtherBox
   "other.pathToFFmpeg": "FFmpeg 路径",
@@ -289,6 +359,14 @@ export const zhCN: Record<TranslationKey, string> = {
   "tools.installFailed": "安装 {name} 失败：{message}",
   "tools.removedToast": "已移除应用托管的 {name}",
   "tools.removeFailed": "移除 {name} 失败：{message}",
+  "tools.progressDownloading": "正在下载 {name}...",
+  "tools.progressDownloadingPercent": "正在下载 {name}... {percent}%",
+  "tools.progressExtracting": "正在解压 {name}...",
+  "tools.progressVerifying": "正在校验 {name}...",
+  "tools.progressDone": "{name} 安装完成。",
+  "tools.errMacOnly": "应用内工具下载目前仅支持 macOS。",
+  "tools.errArchiveMissing": "压缩包中未找到“{name}”可执行文件。",
+  "tools.errVerifyFailed": "已下载的 {name} 可执行文件校验失败。",
 
   // DownloaderModal
   "downloader.initError": "无法初始化下载器",
@@ -301,6 +379,13 @@ export const zhCN: Record<TranslationKey, string> = {
   "downloader.startingShortly": "即将开始下载...",
   "downloader.wrapText": "自动换行",
   "downloader.clearMessages": "清空日志",
+  "downloader.logFile": "日志文件：{path}",
+  "downloader.configHeader": "下载器配置",
+  "downloader.exitedError": "下载器因未捕获错误退出：{error}",
+  "downloader.exitedAborted": "下载器已中止并退出",
+  "downloader.exited": "下载器已退出",
+  "downloader.noTargetUrl": "未指定下载目标 URL（请先在右侧浏览器打开创作者、帖子或合集页面）",
+  "downloader.errorPrefix": "错误：{error}",
 
   // ConfirmSaveModal & PreviewModal
   "confirmSave.prompt": "是否用以下内容覆盖已存在的文件？",
@@ -360,6 +445,10 @@ export const zhCN: Record<TranslationKey, string> = {
   "server.errStartMsg": "启动过程中返回以下错误：",
   "server.errStopTitle": "停止服务失败",
   "server.errStopMsg": "停止过程中返回以下错误：",
+  "server.windowTitle": "离线浏览控制台 - {appName}",
+  "server.errNameRequired": "请输入服务名称",
+  "server.errDataDirRequired": "请指定下载目录",
+  "server.errPortInvalid": "端口号必须在 1024 到 65535 之间",
 
   // Native Electron dialogs
   "dialog.confirm": "确认",
@@ -381,5 +470,22 @@ export const zhCN: Record<TranslationKey, string> = {
   "dialog.launchServerConsoleError": "启动离线浏览控制台失败：{error}",
   "dialog.licensesNotFound": "未找到第三方许可文件 THIRD_PARTY_LICENSES.md。",
   "dialog.deleteServerTitle": "删除服务",
-  "dialog.deleteServerMessage": "确定要删除服务“{name}”吗？"
+  "dialog.deleteServerMessage": "确定要删除服务“{name}”吗？",
+  "dialog.openFileTitle": "打开配置文件",
+  "dialog.saveFileTitle": "保存配置文件",
+
+  // Config loader / saver alerts
+  "loader.unknownValue": "未知值“{value}”——必须是以下选项之一：{options}",
+  "loader.invalidNumber": "无效值“{value}”——必须是数字",
+  "loader.invalidOption": "无效值“{value}”——必须是以下选项之一：{options}",
+  "loader.invalidDate": "解析日期值“{value}”出错：{error}",
+  "loader.unrecognizedValue": "无法识别的值“{value}”",
+  "loader.multipleTargets": "不支持多个目标 URL，仅会使用第一个。",
+  "loader.targetFilesUnsupported": "不支持目标文件",
+  "loader.invalidTarget": "下载目标“{value}”无效",
+  "loader.loadFailed": "无法从“{filePath}”加载配置：{error}",
+  "loader.sectionUnsupported": "[{section}]：已跳过（不支持）",
+  "loader.propUnsupported": "[{section}]->{prop}：已跳过（不支持）",
+  "loader.invalidUrl": "解析 URL“{value}”出错：{error}",
+  "loader.saveFailed": "将配置写入“{filePath}”时出错：{error}"
 };

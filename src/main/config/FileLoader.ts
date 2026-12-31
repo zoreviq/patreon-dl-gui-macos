@@ -24,6 +24,8 @@ import { dirname } from "path";
 import { fileURLToPath } from "url";
 import { normalizeMaxVideoResolution } from "../util/Config";
 import { getErrorString } from "../../common/util/Misc";
+import { getLanguage } from "../../common/config/LanguageSettings";
+import { translate } from "../../common/i18n";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -118,7 +120,10 @@ function toOneOf<V extends string>(
     messages: [
       {
         type: "error",
-        text: `Unknown value "${value}" - must be one of ${matches.map((m) => `"${m}"`).join(", ")}`
+        text: translate(getLanguage(), "loader.unknownValue", {
+          value,
+          options: matches.map((m) => `"${m}"`).join(", ")
+        })
       }
     ]
   };
@@ -150,7 +155,7 @@ function toNumber(value: string): ParseValueResult<number> {
     messages: [
       {
         type: "error",
-        text: `Invalid value "${value}" - must be a number`
+        text: translate(getLanguage(), "loader.invalidNumber", { value })
       }
     ]
   };
@@ -200,7 +205,10 @@ function toCustomSelectionValue<T extends boolean | string, V extends string>(
     if (!matches.includes(v.trim())) {
       r.push({
         type: "warn",
-        text: `Invalid value "${v}" - must be one of ${matches.map((m) => `"${m}"`).join(", ")}`
+        text: translate(getLanguage(), "loader.invalidOption", {
+          value: v,
+          options: matches.map((m) => `"${m}"`).join(", ")
+        })
       });
     }
     return r;
@@ -229,7 +237,10 @@ function toDateTimePickerValue(value: string): ParseValueResult<string> {
       messages: [
         {
           type: "error",
-          text: `Error parsing date value "${value}": ${getErrorString(error)}`
+          text: translate(getLanguage(), "loader.invalidDate", {
+            value,
+            error: getErrorString(error)
+          })
         }
       ]
     };
@@ -268,7 +279,7 @@ function toTargetValue(
     if (value.includes(";")) {
       messages.push({
         type: "warn",
-        text: "Multiple target URLs not supported. Only the first one will be used."
+        text: translate(getLanguage(), "loader.multipleTargets")
       });
       const first = value.split(";")[0];
       const {
@@ -298,7 +309,7 @@ function toTargetValue(
       messages: [
         {
           type: "error",
-          text: "Target files are not supported"
+          text: translate(getLanguage(), "loader.targetFilesUnsupported")
         }
       ]
     };
@@ -308,7 +319,7 @@ function toTargetValue(
     messages: [
       {
         type: "error",
-        text: `Target "${value}" is invalid`
+        text: translate(getLanguage(), "loader.invalidTarget", { value })
       }
     ]
   };
@@ -324,7 +335,10 @@ export function loadUIConfigFromFile(filePath: string): LoadFileResult {
       alerts: [
         {
           type: "error",
-          text: `Could not load config from "${filePath}": ${getErrorString(error)}`
+          text: translate(getLanguage(), "loader.loadFailed", {
+            filePath,
+            error: getErrorString(error)
+          })
         }
       ]
     };
@@ -338,7 +352,7 @@ export function loadUIConfigFromFile(filePath: string): LoadFileResult {
     if (!fcs && !isEmbedDownloaderSection(section)) {
       allMessages.push({
         type: "warn",
-        text: `[${section}]: Skipped - not supported`
+        text: translate(getLanguage(), "loader.sectionUnsupported", { section })
       });
       continue;
     }
@@ -347,7 +361,10 @@ export function loadUIConfigFromFile(filePath: string): LoadFileResult {
         if (!isFileConfigProp(section, prop)) {
           allMessages.push({
             type: "warn",
-            text: `[${section}]->${prop}: Skipped - not supported`
+            text: translate(getLanguage(), "loader.propUnsupported", {
+              section,
+              prop
+            })
           });
         }
       }
@@ -1084,7 +1101,10 @@ function parseURL(value: string): ParseValueResult<string> {
       messages: [
         {
           type: "error",
-          text: `Error parsing URL "${value}": ${getErrorString(error)}`
+          text: translate(getLanguage(), "loader.invalidUrl", {
+            value,
+            error: getErrorString(error)
+          })
         }
       ]
     };

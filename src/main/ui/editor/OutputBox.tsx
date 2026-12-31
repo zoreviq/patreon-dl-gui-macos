@@ -68,47 +68,44 @@ function OutputBox() {
               config={["output", "campaign.dir.name.format"]}
               label={t("output.campaignDir")}
               insertables={[
-                { value: "{creator.vanity}", label: "creator vanity" },
-                { value: "{creator.name}", label: "creator name" },
-                { value: "{creator.id}", label: "creator id" },
-                { value: "{campaign.name}", label: "campaign name" },
-                { value: "{campaign.id}", label: "campaign id" }
+                { value: "{creator.vanity}", label: t("insertable.creatorVanity") },
+                { value: "{creator.name}", label: t("insertable.creatorName") },
+                { value: "{creator.id}", label: t("insertable.creatorId") },
+                { value: "{campaign.name}", label: t("insertable.campaignName") },
+                { value: "{campaign.id}", label: t("insertable.campaignId") }
               ]}
               helpTooltip={t("output.campaignDirTooltip")}
               helpHasMoreInfo
-              ariaLabel="Campaign directory name format"
             />
             <TextInputRow
               config={["output", "content.dir.name.format"]}
               label={t("output.contentDir")}
               insertables={[
-                { value: "{content.id}", label: "content id" },
-                { value: "{content.slug}", label: "slug" },
-                { value: "{content.name}", label: "name" },
-                { value: "{content.type}", label: "type" },
-                { value: "{content.publishDate}", label: "publish date" }
+                { value: "{content.id}", label: t("insertable.contentId") },
+                { value: "{content.slug}", label: t("insertable.slug") },
+                { value: "{content.name}", label: t("insertable.name") },
+                { value: "{content.type}", label: t("insertable.type") },
+                { value: "{content.publishDate}", label: t("insertable.publishDate") }
               ]}
               helpTooltip={t("output.contentDirTooltip")}
               helpHasMoreInfo
-              ariaLabel="Content directory name format"
             />
             <TextInputRow
               config={["output", "media.filename.format"]}
               label={t("output.mediaFile")}
               insertables={[
-                { value: "{media.id}", label: "media id" },
-                { value: "{media.filename}", label: "default filename" },
-                { value: "{media.type}", label: "type" },
-                { value: "{media.index}", label: "index" },
-                { value: "{media.variant}", label: "variant" },
-                { value: "{src.type}", label: "source type" },
-                { value: "{src.id}", label: "source id" },
-                { value: "{src.title}", label: "source title" },
-                { value: "{src.date}", label: "source date" }
+                { value: "{media.id}", label: t("insertable.mediaId") },
+                { value: "{media.filename}", label: t("insertable.defaultFilename") },
+                { value: "{media.type}", label: t("insertable.type") },
+                { value: "{media.index}", label: t("insertable.index") },
+                { value: "{media.variant}", label: t("insertable.variant") },
+                { value: "{src.type}", label: t("insertable.sourceType") },
+                { value: "{src.id}", label: t("insertable.sourceId") },
+                { value: "{src.title}", label: t("insertable.sourceTitle") },
+                { value: "{src.date}", label: t("insertable.sourceDate") }
               ]}
               helpTooltip={t("output.mediaFileTooltip")}
               helpHasMoreInfo
-              ariaLabel="Media filename format"
             />
           </Container>
         </Tab>
@@ -124,21 +121,18 @@ function OutputBox() {
               label={t("output.contentFileExists")}
               options={fileExistsOptions}
               helpTooltip={t("output.fileExistsTooltip")}
-              ariaLabel="Content file exists action"
             />
             <SelectRow
               config={["output", "info.file.exists.action"]}
               label={t("output.infoFileExists")}
               options={fileExistsOptions}
               helpTooltip={t("output.fileExistsTooltip")}
-              ariaLabel="Information file exists action"
             />
             <SelectRow
               config={["output", "info.api.file.exists.action"]}
               label={t("output.infoAPIFileExists")}
               options={fileExistsOptions}
               helpTooltip={t("output.fileExistsTooltip")}
-              ariaLabel="API file exists action"
             />
           </Container>
         </Tab>

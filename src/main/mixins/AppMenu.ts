@@ -69,11 +69,11 @@ export function AppMenuSupportMixin<TBase extends MainProcessConstructor>(
                   click: () => this.execUICommand("showAbout")
                 },
                 { type: "separator" },
-                { role: "services" },
+                { role: "services", label: t("menu.services") },
                 { type: "separator" },
-                { role: "hide" },
-                { role: "hideOthers" },
-                { role: "unhide" },
+                { role: "hide", label: t("menu.hideApp", { appName: app.name }) },
+                { role: "hideOthers", label: t("menu.hideOthers") },
+                { role: "unhide", label: t("menu.showAll") },
                 { type: "separator" },
                 {
                   label: t("menu.quitApp", { appName: app.name }),
@@ -152,13 +152,13 @@ export function AppMenuSupportMixin<TBase extends MainProcessConstructor>(
         {
           label: t("menu.edit"),
           submenu: [
-            { role: "undo" },
-            { role: "redo" },
+            { role: "undo", label: t("menu.undo") },
+            { role: "redo", label: t("menu.redo") },
             { type: "separator" },
-            { role: "cut" },
-            { role: "copy" },
-            { role: "paste" },
-            { role: "selectAll" }
+            { role: "cut", label: t("menu.cut") },
+            { role: "copy", label: t("menu.copy") },
+            { role: "paste", label: t("menu.paste") },
+            { role: "selectAll", label: t("menu.selectAll") }
           ]
         },
         {
@@ -207,10 +207,10 @@ export function AppMenuSupportMixin<TBase extends MainProcessConstructor>(
             {
               label: t("menu.window"),
               submenu: [
-                { role: "minimize" },
-                { role: "zoom" },
+                { role: "minimize", label: t("menu.minimize") },
+                { role: "zoom", label: t("menu.zoom") },
                 { type: "separator" },
-                { role: "close" }
+                { role: "close", label: t("menu.closeWindow") }
               ] as Electron.MenuItemConstructorOptions[]
             }
           ]

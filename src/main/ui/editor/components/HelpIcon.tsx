@@ -4,6 +4,7 @@ import type { UIConfig, UIConfigSection } from "../../../types/UIConfig";
 import { useCallback, useState } from "react";
 import { Tooltip } from "react-tooltip";
 import "react-tooltip/dist/react-tooltip.css";
+import { useLanguage } from "../../../../common/ui/contexts/LanguageProvider";
 import _ from "lodash";
 
 interface HelpIconProps<
@@ -21,6 +22,7 @@ function HelpIcon<S extends UIConfigSection, P extends keyof UIConfig[S]>(
   const [id] = useState(_.uniqueId("tooltip-trigger-"));
   const { showHelpIcons } = useEditor();
   const { requestHelp } = useCommands();
+  const { t } = useLanguage();
   const { config, tooltip, className } = props;
 
   const getMoreInfo = useCallback(() => {
@@ -40,9 +42,9 @@ function HelpIcon<S extends UIConfigSection, P extends keyof UIConfig[S]>(
         href="#"
         className="text-info link-underline link-underline-opacity-0 ms-1"
         onClick={getMoreInfo}
-        aria-label="More information"
+        aria-label={t("common.moreInfoAria")}
       >
-        More info.
+        {t("common.moreInfoLink")}
       </a>
     : null;
 

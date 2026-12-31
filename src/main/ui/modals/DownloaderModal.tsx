@@ -40,6 +40,8 @@ interface ContentsScrollParams {
 
 function DownloaderModal() {
   const { t } = useLanguage();
+  const tRef = useRef(t);
+  tRef.current = t;
   const [state, setState] = useState<DownloaderState | null>(null);
   const [show, setShow] = useState(false);
   const contentsBufferRef = useRef("");
@@ -175,10 +177,11 @@ function DownloaderModal() {
           const { fileLoggerConfig, downloaderConfig } = info;
           let s = "";
           if (fileLoggerConfig.enabled) {
-            s += `Log file: ${fileLoggerConfig.logFilePath}\n\n`;
+            s += `${tRef.current("downloader.logFile", { path: fileLoggerConfig.logFilePath })}\n\n`;
           }
-          s += "Downloader config\n";
-          s += "-----------------\n";
+          const configHeader = tRef.current("downloader.configHeader");
+          s += `${configHeader}\n`;
+          s += `${"-".repeat(configHeader.length)}\n`;
           s += JSON.stringify(downloaderConfig, null, 2);
           updateContents("string", s);
         }
@@ -204,13 +207,13 @@ function DownloaderModal() {
         if (info.hasError) {
           updateContents(
             "string",
-            `Downloader exited with uncaught error: ${info.error}`,
+            tRef.current("downloader.exitedError", { error: info.error }),
             true
           );
         } else if (info.aborted) {
-          updateContents("string", `Downloader exited due to abort`, true);
+          updateContents("string", tRef.current("downloader.exitedAborted"), true);
         } else {
-          updateContents("string", `Downloader exited`, true);
+          updateContents("string", tRef.current("downloader.exited"), true);
         }
         setState({
           status: "end",

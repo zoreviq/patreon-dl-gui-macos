@@ -36,7 +36,7 @@ export function FileEventSupportMixin<TBase extends MainProcessConstructor>(
           } else {
             const result = await dialog.showOpenDialog(this.win, {
               properties: ["openFile"],
-              title: "Open file"
+              title: translate(getLanguage(), "dialog.openFileTitle")
             });
             if (result.canceled) {
               return {
@@ -171,7 +171,7 @@ export function FileEventSupportMixin<TBase extends MainProcessConstructor>(
     async #doSaveAs(editor: Editor): Promise<SaveFileConfigResult> {
       const result = await dialog.showSaveDialog(this.win, {
         properties: ["showOverwriteConfirmation"],
-        title: "Save"
+        title: translate(getLanguage(), "dialog.saveFileTitle")
       });
       if (result.canceled) {
         return {

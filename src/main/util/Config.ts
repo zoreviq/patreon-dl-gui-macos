@@ -2,6 +2,8 @@ import { FileLogger } from "patreon-dl";
 import { MAX_VIDEO_RESOLUTIONS } from "../Constants";
 import { type MaxVideoResolution } from "../types/UIConfig";
 import { getErrorString } from "../../common/util/Misc";
+import { getLanguage } from "../../common/config/LanguageSettings";
+import { translate } from "../../common/i18n";
 
 export type ValidateProxyURLResult =
   | {
@@ -24,7 +26,7 @@ export function validateProxyURL(url: string): ValidateProxyURLResult {
     const urlObj = new URL(url);
     if (!["http:", "https:", "socks4:", "socks5:"].includes(urlObj.protocol)) {
       throw Error(
-        `Proxy protocol must be one of "http", "https", "socks4", "socks5"`
+        translate(getLanguage(), "network.invalidProxyProtocol")
       );
     }
     return {
@@ -51,5 +53,9 @@ export function normalizeMaxVideoResolution(
   if (MAX_VIDEO_RESOLUTIONS.includes(s as MaxVideoResolution)) {
     return s as MaxVideoResolution;
   }
-  throw Error(`Unrecognized value "${value}"`);
+  throw Error(
+    translate(getLanguage(), "loader.unrecognizedValue", {
+      value: String(value)
+    })
+  );
 }

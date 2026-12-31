@@ -128,10 +128,43 @@ function BrowserObtainableInputRow<
     : null;
 
   const capturingText = t("capture.capturing");
-  const displayDescription =
-    browserValue?.description === "No target identified" ? t("capture.noTarget")
-    : browserValue?.description === "No cookie found" ? t("capture.noCookie")
-    : browserValue?.description;
+  const localizeDescription = (desc?: string) => {
+    if (!desc) {
+      return desc;
+    }
+    if (desc === "No target identified") {
+      return t("capture.noTarget");
+    }
+    if (desc === "No cookie found") {
+      return t("capture.noCookie");
+    }
+    let m = /^Post #(.+)$/.exec(desc);
+    if (m) {
+      return t("capture.targetPost", { id: m[1] });
+    }
+    m = /^Posts in collection #(.+)$/.exec(desc);
+    if (m) {
+      return t("capture.targetCollection", { id: m[1] });
+    }
+    m = /^Posts by user "(.+)"$/.exec(desc);
+    if (m) {
+      return t("capture.targetUser", { vanity: m[1] });
+    }
+    m = /^Posts by user #(.+)$/.exec(desc);
+    if (m) {
+      return t("capture.targetUserId", { id: m[1] });
+    }
+    m = /^Product #(.+)$/.exec(desc);
+    if (m) {
+      return t("capture.targetProduct", { id: m[1] });
+    }
+    m = /^Shop of user "(.+)"$/.exec(desc);
+    if (m) {
+      return t("capture.targetShop", { vanity: m[1] });
+    }
+    return desc;
+  };
+  const displayDescription = localizeDescription(browserValue?.description);
   const floatingText =
     capturePaused ? `${t("capture.paused")}${browserValue ? ` ${capturingText}` : ""}`
     : browserValue && browserValue.description ? capturingText

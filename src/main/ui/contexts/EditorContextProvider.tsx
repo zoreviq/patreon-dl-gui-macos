@@ -8,6 +8,8 @@ import {
   useEffect,
   useState
 } from "react";
+import { useLanguage } from "../../../common/ui/contexts/LanguageProvider";
+import { formatEditorName } from "../../../common/i18n";
 
 interface EditorContextValue {
   editors: Editor[];
@@ -34,6 +36,7 @@ interface EditorContextValue {
 const EditorContext = createContext({} as EditorContextValue);
 
 const EditorContextProvider = ({ children }: { children: React.ReactNode }) => {
+  const { language } = useLanguage();
   const [editors, setEditors] = useState<Editor[]>([]);
   const [activeEditor, setActiveEditor] = useState<Editor | null>(null);
   const [youtubeConnectionStatus, setYouTubeConnectionStatus] =
@@ -128,7 +131,12 @@ const EditorContextProvider = ({ children }: { children: React.ReactNode }) => {
   if (!activeEditor) {
     document.title = "patreon-dl-gui";
   } else {
-    document.title = `${activeEditor.name}${activeEditor.modified ? "*" : ""} - patreon-dl-gui`;
+    const displayName = formatEditorName(
+      language,
+      activeEditor.name,
+      activeEditor.filePath
+    );
+    document.title = `${displayName}${activeEditor.modified ? "*" : ""} - patreon-dl-gui`;
   }
 
   return (

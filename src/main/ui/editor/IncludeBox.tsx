@@ -324,19 +324,16 @@ function IncludeBox() {
               config={["include", "locked.content"]}
               label={t("include.lockedContent")}
               helpTooltip={t("include.lockedContentTooltip")}
-              ariaLabel="Include locked content"
             />
             <CheckboxRow
               config={["include", "campaign.info"]}
               label={t("include.campaignInfo")}
               helpTooltip={t("include.campaignInfoTooltip")}
-              ariaLabel="Save campaign information"
             />
             <CheckboxRow
               config={["include", "content.info"]}
               label={t("include.contentInfo")}
               helpTooltip={t("include.contentInfoTooltip")}
-              ariaLabel="Save content information"
             />
             {createCustomSelectRow({
               prop: "content.media",
@@ -353,8 +350,7 @@ function IncludeBox() {
                 { value: "attachment", label: t("common.attachment") },
                 { value: "file", label: t("common.file") }
               ],
-              helpTooltip: t("include.contentMediaTooltip"),
-              ariaLabel: "Type of content media to download"
+              helpTooltip: t("include.contentMediaTooltip")
             })}
             {createCustomSelectRow({
               prop: "preview.media",
@@ -369,28 +365,24 @@ function IncludeBox() {
                 { value: "video", label: t("common.video") },
                 { value: "audio", label: t("common.audio") }
               ],
-              helpTooltip: t("include.previewMediaTooltip"),
-              ariaLabel: "Type of preview media to download"
+              helpTooltip: t("include.previewMediaTooltip")
             })}
             <CheckboxRow
               config={["include", "protected.media"]}
               label={t("include.protectedMedia")}
               helpTooltip={t("include.protectedMediaTooltip")}
               helpHasMoreInfo
-              ariaLabel="Download protected media"
             />
             <CheckboxRow
               config={["include", "all.media.variants"]}
               label={t("include.allMediaVariants")}
               helpTooltip={t("include.allMediaVariantsTooltip")}
               helpHasMoreInfo
-              ariaLabel="Download all media variants"
             />
             <CheckboxRow
               config={["include", "media.thumbnails"]}
               label={t("include.mediaThumbnails")}
               helpTooltip={t("include.mediaThumbnailsTooltip")}
-              ariaLabel="Download media thumbnails"
             />
             <Row className="py-1">
               <Col xs={4}>{t("include.filterByFilename")}:</Col>
@@ -401,7 +393,6 @@ function IncludeBox() {
                   label={t("common.images")}
                   helpTooltip={t("include.imagesFilterTooltip")}
                   helpHasMoreInfo
-                  ariaLabel="Filter images by filename"
                 />
                 <TextInputRow
                   as="inputGroup"
@@ -409,7 +400,6 @@ function IncludeBox() {
                   label={t("common.audio")}
                   helpTooltip={t("include.audioFilterTooltip")}
                   helpHasMoreInfo
-                  ariaLabel="Filter audio items by filename"
                 />
                 <TextInputRow
                   as="inputGroup"
@@ -417,7 +407,6 @@ function IncludeBox() {
                   label={t("common.attachments")}
                   helpTooltip={t("include.attachmentsFilterTooltip")}
                   helpHasMoreInfo
-                  ariaLabel="Filter attachments by filename"
                 />
               </Col>
             </Row>
@@ -434,10 +423,19 @@ function IncludeBox() {
                 { value: "custom", label: t("common.select") }
               ],
               customValues: (Array.isArray(tiers) ?
-                tiers.map((tier) => ({
-                  value: tier.id,
-                  label: tier.title
-                }))
+                tiers.map((tier) => {
+                  const fallbackMatch = /^Tier #(.+)$/.exec(tier.title);
+                  const label =
+                    tier.id === "-1" && tier.title === "Public" ?
+                      t("include.tierPublic")
+                    : fallbackMatch ?
+                      t("include.tierFallback", { id: fallbackMatch[1] })
+                    : tier.title;
+                  return {
+                    value: tier.id,
+                    label
+                  };
+                })
               : []) as CreateCustomSelectRowArgs<"posts.in.tier">["customValues"],
               alert:
                 tiers === null || tiers.length === 0 ?
@@ -448,8 +446,7 @@ function IncludeBox() {
                     {t("include.noTierInfo")}
                   </div>
                 : undefined,
-              helpTooltip: t("include.inTierTooltip"),
-              ariaLabel: "Include posts by tier"
+              helpTooltip: t("include.inTierTooltip")
             })}
             {createCustomSelectRow({
               prop: "posts.with.media.type",
@@ -466,8 +463,7 @@ function IncludeBox() {
                 { value: "attachment", label: t("common.attachment") },
                 { value: "podcast", label: t("common.podcast") }
               ],
-              helpTooltip: t("include.containingTooltip"),
-              ariaLabel: "Include posts containing media type"
+              helpTooltip: t("include.containingTooltip")
             })}
             <Row className="py-1">
               <Col xs={4}>{t("include.published")}:</Col>
@@ -483,7 +479,7 @@ function IncludeBox() {
                           .value as unknown as UIConfig["include"]["posts.published"]["type"]
                       })
                     }
-                    aria-label="Include posts by publish date"
+                    aria-label={t("include.postsPublishedTooltip")}
                   >
                     <option value="anytime">{t("common.anyTime")}</option>
                     <option value="after">{t("common.after")}</option>
@@ -525,7 +521,6 @@ function IncludeBox() {
               config={["include", "comments"]}
               label={t("include.comments")}
               helpTooltip={t("include.commentsTooltip")}
-              ariaLabel="Download comments"
             />
           </Container>
         </Tab>
@@ -546,7 +541,7 @@ function IncludeBox() {
                           .value as unknown as UIConfig["include"]["products.published"]["type"]
                       })
                     }
-                    aria-label="Include products by publish date"
+                    aria-label={t("include.productsPublishedTooltip")}
                   >
                     <option value="anytime">{t("common.anyTime")}</option>
                     <option value="after">{t("common.after")}</option>

@@ -23,6 +23,8 @@ import {
 import { Shescape } from "shescape";
 import { getErrorString } from "../common/util/Misc";
 import { detectTool } from "./util/ToolManager";
+import { getLanguage } from "../common/config/LanguageSettings";
+import { translate } from "../common/i18n";
 
 const shescape = new Shescape({
   shell: process.platform === "darwin" ? "zsh" : true
@@ -34,7 +36,7 @@ export function convertUIConfigToPatreonDLOptions(
 ) {
   const targetURL = uiConfig.downloader.target.browserValue?.value;
   if (!targetURL) {
-    throw Error("No target URL");
+    throw Error(translate(getLanguage(), "downloader.noTargetUrl"));
   }
 
   const bootstrapData = uiConfig["support.data"].bootstrapData;

@@ -30,17 +30,21 @@ function getLoggingBoxState(config: UIConfig): LoggingBoxState {
   return state;
 }
 
-const LOG_LEVEL_OPTIONS: UnionToObjectTuple<LogLevel, { label: string }> = [
-  { value: "debug", label: "Debug" },
-  { value: "info", label: "Info" },
-  { value: "warn", label: "Warn" },
-  { value: "error", label: "Error" }
-];
-
 function LoggingBox() {
   const { config } = useConfig();
   const { t } = useLanguage();
   const state = getLoggingBoxState(config);
+
+  const logLevelOptions: UnionToObjectTuple<LogLevel, { label: string }> =
+    useMemo(
+      () => [
+        { value: "debug", label: t("logging.levelDebug") },
+        { value: "info", label: t("logging.levelInfo") },
+        { value: "warn", label: t("logging.levelWarn") },
+        { value: "error", label: t("logging.levelError") }
+      ],
+      [t]
+    );
 
   const getCommonElements = useCallback(
     (forType: "logger.console" | "logger.file.1") => {
@@ -100,12 +104,12 @@ function LoggingBox() {
               config={["logger.console", "enabled"]}
               label={t("logging.enabled")}
               helpTooltip={t("logging.enableConsoleTooltip")}
-              ariaLabel="Enable console logger"
+              ariaLabel={t("logging.enableConsoleTooltip")}
             />
             <SelectRow
               config={["logger.console", "log.level"]}
               label={t("logging.logLevel")}
-              options={LOG_LEVEL_OPTIONS}
+              options={logLevelOptions}
               helpTooltip={t("logging.logLevelTooltip")}
               helpHasMoreInfo
             />
@@ -123,12 +127,12 @@ function LoggingBox() {
               config={["logger.file.1", "enabled"]}
               label={t("logging.enabled")}
               helpTooltip={t("logging.enableFileTooltip")}
-              ariaLabel="Enable file logging"
+              ariaLabel={t("logging.enableFileTooltip")}
             />
             <SelectRow
               config={["logger.file.1", "log.level"]}
               label={t("logging.logLevel")}
-              options={LOG_LEVEL_OPTIONS}
+              options={logLevelOptions}
               helpTooltip={t("logging.logLevelTooltip")}
               helpHasMoreInfo
             />
@@ -137,9 +141,9 @@ function LoggingBox() {
               config={["logger.file.1", "log.dir"]}
               label={t("logging.directory")}
               insertables={[
-                { value: "{out.dir}", label: "out dir" },
-                { value: "{target.url.path}", label: "target url pathname" },
-                { value: "{datetime.yyyymmdd}", label: "log date" }
+                { value: "{out.dir}", label: t("insertable.outDir") },
+                { value: "{target.url.path}", label: t("insertable.targetUrlPath") },
+                { value: "{datetime.yyyymmdd}", label: t("insertable.logDate") }
               ]}
               helpTooltip={t("logging.directoryTooltip")}
               helpHasMoreInfo
@@ -148,9 +152,9 @@ function LoggingBox() {
               config={["logger.file.1", "log.filename"]}
               label={t("logging.filename")}
               insertables={[
-                { value: "{target.url.path}", label: "target url pathname" },
-                { value: "{log.level}", label: "log level" },
-                { value: "{datetime.yyyymmdd}", label: "log date" }
+                { value: "{target.url.path}", label: t("insertable.targetUrlPath") },
+                { value: "{log.level}", label: t("insertable.logLevel") },
+                { value: "{datetime.yyyymmdd}", label: t("insertable.logDate") }
               ]}
               helpTooltip={t("logging.filenameTooltip")}
               helpHasMoreInfo
@@ -169,7 +173,7 @@ function LoggingBox() {
         </Tab>
       </Tabs>
     );
-  }, [state, t, getCommonElements]);
+  }, [state, t, getCommonElements, logLevelOptions]);
 }
 
 export default LoggingBox;

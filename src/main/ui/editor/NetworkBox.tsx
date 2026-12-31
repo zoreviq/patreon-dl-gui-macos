@@ -104,21 +104,18 @@ function NetworkBox() {
               config={["request", "max.retries"]}
               label={t("network.maxRetries")}
               helpTooltip={t("network.maxRetriesTooltip")}
-              ariaLabel="Maximum number of retries"
             />
             <TextInputRow
               type="number"
               config={["request", "max.concurrent"]}
               label={t("network.maxConcurrent")}
               helpTooltip={t("network.maxConcurrentTooltip")}
-              ariaLabel="Maximum concurrent downloads"
             />
             <TextInputRow
               type="number"
               config={["request", "min.time"]}
               label={t("network.minTime")}
               helpTooltip={t("network.minTimeTooltip")}
-              ariaLabel="Minimum time between requests"
             />
           </Container>
         </Tab>

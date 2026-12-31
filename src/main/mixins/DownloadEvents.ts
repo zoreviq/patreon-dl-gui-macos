@@ -97,7 +97,9 @@ export function DownloadEventSupportMixin<TBase extends MainProcessConstructor>(
                 this.downloader = null;
                 this.emitRendererEvent(this.win.modalView, "downloaderInit", {
                   hasError: true,
-                  error: `Error: ${errMsg}`
+                  error: translate(getLanguage(), "downloader.errorPrefix", {
+                    error: errMsg
+                  })
                 });
               }
             })();

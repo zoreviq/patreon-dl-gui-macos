@@ -6,9 +6,10 @@ import { useEffect, useMemo, useState } from "react";
 import type { RecentDocument } from "../../util/RecentDocuments";
 import ToolbarButton from "../../../common/ui/components/ToolbarButton";
 import { useLanguage } from "../../../common/ui/contexts/LanguageProvider";
+import { formatEditorName } from "../../../common/i18n";
 
-const getEditorName = (editor: Editor) => {
-  return `${editor.name}${editor.modified ? "*" : ""}`;
+const getEditorName = (language: Parameters<typeof formatEditorName>[0], editor: Editor) => {
+  return `${formatEditorName(language, editor.name, editor.filePath)}${editor.modified ? "*" : ""}`;
 };
 
 function EditorToolbar() {
@@ -53,7 +54,7 @@ function EditorToolbar() {
       <Container className="justify-content-start gap-1">
         {activeEditor ?
           <NavDropdown
-            title={getEditorName(activeEditor)}
+            title={getEditorName(language, activeEditor)}
             className="me-2"
             menuVariant="dark"
           >
@@ -64,7 +65,7 @@ function EditorToolbar() {
                 onClick={() => setActiveEditor(editor)}
                 className={`${editor.id === activeEditor.id ? "fw-bold text-info" : ""}`}
               >
-                {getEditorName(editor)}
+                {getEditorName(language, editor)}
               </NavDropdown.Item>
             ))}
           </NavDropdown>
@@ -107,7 +108,13 @@ function EditorToolbar() {
         </Nav.Item>
         {activeEditor ?
           <Nav.Item>
-            <Button size="sm" className="ms-1" onClick={closeActiveEditor}>
+            <Button
+              size="sm"
+              className="ms-1"
+              title={t("common.close")}
+              aria-label={t("common.close")}
+              onClick={closeActiveEditor}
+            >
               <span
                 className="material-icons"
                 style={{ lineHeight: "inherit" }}

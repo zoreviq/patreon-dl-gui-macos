@@ -7,6 +7,8 @@ import { pipeline } from "stream/promises";
 import { Readable } from "stream";
 import type { ReadableStream as WebReadableStream } from "stream/web";
 import { APP_DATA_PATH } from "../../common/Constants";
+import { getLanguage } from "../../common/config/LanguageSettings";
+import { translate } from "../../common/i18n";
 
 const execFileAsync = promisify(execFile);
 
@@ -213,8 +215,9 @@ export async function downloadTool(
   name: ToolName,
   onProgress?: (progress: ToolDownloadProgress) => void
 ): Promise<ToolStatus> {
+  const lang = getLanguage();
   if (process.platform !== "darwin") {
-    throw new Error("In-app tool download is currently supported on macOS only.");
+    throw new Error(translate(lang, "tools.errMacOnly"));
   }
 
   fs.mkdirSync(MANAGED_BIN_DIR, { recursive: true });
@@ -227,7 +230,7 @@ export async function downloadTool(
       name,
       stage: "downloading",
       percent: 0,
-      message: `Downloading ${name}...`
+      message: translate(lang, "tools.progressDownloading", { name })
     });
 
     const response = await fetchWithFallback(spec.urls);
@@ -253,7 +256,10 @@ export async function downloadTool(
             name,
             stage: "downloading",
             percent,
-            message: `Downloading ${name}... ${percent}%`
+            message: translate(lang, "tools.progressDownloadingPercent", {
+              name,
+              percent
+            })
           });
         }
       }
@@ -267,7 +273,7 @@ export async function downloadTool(
         name,
         stage: "extracting",
         percent: null,
-        message: `Extracting ${name}...`
+        message: translate(lang, "tools.progressExtracting", { name })
       });
       const extractDir = path.join(tempDir, "extract");
       fs.mkdirSync(extractDir, { recursive: true });
@@ -276,7 +282,7 @@ export async function downloadTool(
       });
       const extracted = findFileRecursive(extractDir, name);
       if (!extracted) {
-        throw new Error(`Archive did not contain "${name}" binary.`);
+        throw new Error(translate(lang, "tools.errArchiveMissing", { name }));
       }
       sourceBinary = extracted;
     }
@@ -290,12 +296,12 @@ export async function downloadTool(
       name,
       stage: "verifying",
       percent: null,
-      message: `Verifying ${name}...`
+      message: translate(lang, "tools.progressVerifying", { name })
     });
     const version = await getToolVersion(name, destPath);
     if (!version) {
       fs.rmSync(destPath, { force: true });
-      throw new Error(`Downloaded ${name} binary failed verification.`);
+      throw new Error(translate(lang, "tools.errVerifyFailed", { name }));
     }
 
     augmentMacOSPath();
@@ -311,7 +317,7 @@ export async function downloadTool(
       name,
       stage: "done",
       percent: 100,
-      message: `${name} installed.`
+      message: translate(lang, "tools.progressDone", { name })
     });
     return status;
   } catch (error) {

@@ -11,6 +11,8 @@ import type {
   PostDownloaderBootstrapData,
   ProductDownloaderBootstrapData
 } from "patreon-dl/dist";
+import { getLanguage } from "../../../common/config/LanguageSettings";
+import { translate } from "../../../common/i18n";
 
 export default class WebBrowserView extends WebContentsView {
   static #userAgent: string = "";
@@ -213,7 +215,11 @@ export default class WebBrowserView extends WebContentsView {
           return;
         }
         e.preventDefault();
-        const msg = `Failed to load URL "${url}" with error: ${code}${description ? ` ${description}` : ""}`;
+        const msg = translate(getLanguage(), "browser.loadFailed", {
+          url,
+          code,
+          description: description ? ` ${description}` : ""
+        });
         await this.webContents.executeJavaScript(`
           (() => {
             const msg = ${JSON.stringify(msg)};

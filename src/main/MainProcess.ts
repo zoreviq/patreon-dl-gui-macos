@@ -25,7 +25,7 @@ import { ensureAppDataPath } from "../common/util/FS";
 import { DEFAULT_MAIN_WINDOW_PROPS } from "./Constants";
 import { loadDefaultConfig } from "./config/DefaultConfig";
 import { getLanguage } from "../common/config/LanguageSettings";
-import { translate } from "../common/i18n";
+import { formatEditorName, translate } from "../common/i18n";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type MainProcessConstructor = new (...args: any[]) => MainProcessBase;
@@ -205,7 +205,11 @@ class MainProcessBase extends ProcessBase<"main"> {
         const message =
           this.modifiedEditors.length === 1 ?
             translate(lang, "dialog.discardOneFile", {
-              name: this.modifiedEditors[0].name
+              name: formatEditorName(
+                lang,
+                this.modifiedEditors[0].name,
+                this.modifiedEditors[0].filePath
+              )
             })
           : translate(lang, "dialog.discardMultipleFiles", {
               count: this.modifiedEditors.length

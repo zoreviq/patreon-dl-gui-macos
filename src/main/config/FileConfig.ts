@@ -9,6 +9,8 @@ import { EOL } from "os";
 import { openSync, writeSync } from "fs";
 import type { SaveFileConfigResult } from "../types/MainEvents";
 import { getErrorString } from "../../common/util/Misc";
+import { getLanguage } from "../../common/config/LanguageSettings";
+import { translate } from "../../common/i18n";
 
 const TRUE_STRING = "1";
 const FALSE_STRING = "0";
@@ -296,7 +298,10 @@ export function saveFileConfig(
   } catch (error: unknown) {
     return {
       hasError: true,
-      error: `Error writing config to "${config.filePath}": ${getErrorString(error)}`
+      error: translate(getLanguage(), "loader.saveFailed", {
+        filePath: config.filePath,
+        error: getErrorString(error)
+      })
     };
   }
 }

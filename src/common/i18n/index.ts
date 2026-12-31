@@ -9,6 +9,24 @@ const DICTS: Record<AppLanguage, Record<TranslationKey, string>> = {
   "zh-CN": zhCN
 };
 
+export function formatEditorName(
+  lang: AppLanguage,
+  name: string,
+  filePath: string | null
+): string {
+  if (filePath) {
+    return name;
+  }
+  if (name === "Untitled") {
+    return translate(lang, "editor.untitled");
+  }
+  const match = /^Untitled-(\d+)$/.exec(name);
+  if (match) {
+    return translate(lang, "editor.untitledNumbered", { num: match[1] });
+  }
+  return name;
+}
+
 export function translate(
   lang: AppLanguage,
   key: TranslationKey,

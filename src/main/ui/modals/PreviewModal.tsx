@@ -3,9 +3,10 @@ import { useCallback, useEffect, useState } from "react";
 import { Button, Modal } from "react-bootstrap";
 import { showToast } from "../helpers/Toast";
 import { useLanguage } from "../../../common/ui/contexts/LanguageProvider";
+import { formatEditorName } from "../../../common/i18n";
 
 function PreviewModal() {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const [fileConfig, setFileConfig] = useState<FileConfig | null>(null);
   const [show, setShow] = useState(false);
 
@@ -58,7 +59,7 @@ function PreviewModal() {
         <Modal.Header className="bg-dark" closeButton>
           <Modal.Title>
             <div className="d-flex flex-column">
-              <span>{name}</span>
+              <span>{formatEditorName(language, name, filePath)}</span>
               {filePath ?
                 <span className="fs-6 text-info">{filePath}</span>
               : null}

@@ -67,6 +67,9 @@ export default class ServerConsoleProcess extends ProcessBase<"serverConsole"> {
     const switchLanguage = (next: "en" | "zh-CN") => {
       const saved = saveLanguage(next);
       this.setAppMenu();
+      this.win.setTitle(
+        translate(saved, "server.windowTitle", { appName: app.getName() })
+      );
       this.emitRendererEvent(this.win, "languageChanged", saved);
     };
     if (process.platform === "darwin") {
@@ -75,9 +78,9 @@ export default class ServerConsoleProcess extends ProcessBase<"serverConsole"> {
           {
             label: app.name,
             submenu: [
-              { role: "hide" },
-              { role: "hideOthers" },
-              { role: "unhide" },
+              { role: "hide", label: t("menu.hideApp", { appName: app.name }) },
+              { role: "hideOthers", label: t("menu.hideOthers") },
+              { role: "unhide", label: t("menu.showAll") },
               { type: "separator" },
               {
                 label: t("menu.quitApp", { appName: app.name }),
@@ -89,13 +92,13 @@ export default class ServerConsoleProcess extends ProcessBase<"serverConsole"> {
           {
             label: t("menu.edit"),
             submenu: [
-              { role: "undo" },
-              { role: "redo" },
+              { role: "undo", label: t("menu.undo") },
+              { role: "redo", label: t("menu.redo") },
               { type: "separator" },
-              { role: "cut" },
-              { role: "copy" },
-              { role: "paste" },
-              { role: "selectAll" }
+              { role: "cut", label: t("menu.cut") },
+              { role: "copy", label: t("menu.copy") },
+              { role: "paste", label: t("menu.paste") },
+              { role: "selectAll", label: t("menu.selectAll") }
             ]
           },
           {
@@ -118,10 +121,10 @@ export default class ServerConsoleProcess extends ProcessBase<"serverConsole"> {
           {
             label: t("menu.window"),
             submenu: [
-              { role: "minimize" },
-              { role: "zoom" },
+              { role: "minimize", label: t("menu.minimize") },
+              { role: "zoom", label: t("menu.zoom") },
               { type: "separator" },
-              { role: "close" }
+              { role: "close", label: t("menu.closeWindow") }
             ]
           }
         ])
@@ -182,6 +185,9 @@ export default class ServerConsoleProcess extends ProcessBase<"serverConsole"> {
       this.handle("setLanguage", (language) => {
         const saved = saveLanguage(language);
         this.setAppMenu();
+        this.win.setTitle(
+          translate(saved, "server.windowTitle", { appName: app.getName() })
+        );
         this.emitRendererEvent(this.win, "languageChanged", saved);
         return saved;
       })
@@ -260,21 +266,21 @@ export default class ServerConsoleProcess extends ProcessBase<"serverConsole"> {
           server.name = server.name.trim();
           server.dataDir = server.dataDir.trim();
           // Validate input
+          const lang = getLanguage();
           const errors: (SaveServerFormResult & { success: false })["errors"] =
             {};
           if (!server.name) {
-            errors.name = "Server name is required";
+            errors.name = translate(lang, "server.errNameRequired");
           }
           if (!server.dataDir) {
-            errors.dataDir = "Data directory must be specified";
+            errors.dataDir = translate(lang, "server.errDataDirRequired");
           }
           if (
             isNaN(server.portNumber) ||
             server.portNumber < 1024 ||
             server.portNumber > 65535
           ) {
-            errors.portNumber =
-              "Port number must be between 1024 and 65535 (inclusive)";
+            errors.portNumber = translate(lang, "server.errPortInvalid");
           }
           if (Object.keys(errors).length > 0) {
             return {

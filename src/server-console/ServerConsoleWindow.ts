@@ -6,6 +6,8 @@ import type {
   WindowState
 } from "../common/util/WindowState";
 import { fileURLToPath } from "url";
+import { getLanguage } from "../common/config/LanguageSettings";
+import { translate } from "../common/i18n";
 
 declare const SERVER_CONSOLE_VITE_DEV_SERVER_URL: string;
 declare const SERVER_CONSOLE_VITE_NAME: string;
@@ -31,7 +33,9 @@ export default class ServerConsoleWindow extends BrowserWindow {
         preload: path.join(__dirname, "server-console-preload.mjs"),
         devTools
       },
-      title: `Server Console - ${app.getName()}`
+      title: translate(getLanguage(), "server.windowTitle", {
+        appName: app.getName()
+      })
     });
 
     const windowSize = props?.size ?? DEFAULT_SERVER_CONSOLE_WINDOW_PROPS.size;

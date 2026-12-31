@@ -1,7 +1,7 @@
 import { dialog } from "electron";
 import type { MainProcessConstructor } from "../MainProcess";
 import { getLanguage } from "../../common/config/LanguageSettings";
-import { translate } from "../../common/i18n";
+import { formatEditorName, translate } from "../../common/i18n";
 
 export function EditorEventSupportMixin<TBase extends MainProcessConstructor>(
   Base: TBase
@@ -28,7 +28,7 @@ export function EditorEventSupportMixin<TBase extends MainProcessConstructor>(
             const dialogOpts = {
               title: translate(lang, "dialog.confirm"),
               message: translate(lang, "dialog.discardOneFile", {
-                name: editor.name
+                name: formatEditorName(lang, editor.name, editor.filePath)
               }),
               buttons: [
                 translate(lang, "common.cancel"),
