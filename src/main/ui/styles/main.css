@@ -75,3 +75,31 @@
 .help-modal-body ul {
   padding-left: 1.5rem;
 }
+
+.inline-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  padding: 0.35rem 0.55rem;
+  border-radius: 0 4px 4px 0;
+}
+
+.inline-hint .material-icons {
+  font-size: 1rem;
+  margin-top: 0.1rem;
+  flex-shrink: 0;
+}
+
+.inline-hint-warning {
+  color: #f5b041;
+  background-color: rgba(243, 156, 18, 0.1);
+  border-left: 2px solid #f39c12;
+}
+
+.inline-hint-info {
+  color: #5dade2;
+  background-color: rgba(52, 152, 219, 0.1);
+  border-left: 2px solid #3498db;
+}

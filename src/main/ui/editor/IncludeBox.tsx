@@ -19,6 +19,7 @@ import type { AccessibilityProps, HelpProps } from "../../../common/ui";
 import { createHelpIcon } from "./components/Common";
 import TextInputRow from "./components/TextInputRow";
 import HelpIcon from "./components/HelpIcon";
+import type { StopOnCondition } from "patreon-dl";
 import { useLanguage } from "../../../common/ui/contexts/LanguageProvider";
 
 interface IncludeBoxState {
@@ -39,6 +40,7 @@ interface IncludeBoxState {
   productsPublished: UIConfig["include"]["products.published"];
   comments: boolean;
   tiers: Tier[] | null;
+  stopOn: StopOnCondition;
 }
 
 type PropWithCustomType =
@@ -92,7 +94,8 @@ function getIncludeBoxState(config: UIConfig): IncludeBoxState {
     postsPublished: config.include["posts.published"],
     productsPublished: config.include["products.published"],
     comments: config.include["comments"],
-    tiers: config["support.data"].browserObtainedValues.tiers
+    tiers: config["support.data"].browserObtainedValues.tiers,
+    stopOn: config.downloader["stop.on"]
   };
 
   if (oldState && _.isEqual(oldState, state)) {
@@ -515,6 +518,15 @@ function IncludeBox() {
                     </>
                   }
                 </div>
+                {state.postsPublished.type === "after" &&
+                state.stopOn === "never" ?
+                  <div className="inline-hint inline-hint-info mb-1">
+                    <span className="material-icons" aria-hidden="true">
+                      info
+                    </span>
+                    <span>{t("include.afterStopHint")}</span>
+                  </div>
+                : null}
               </Col>
             </Row>
             <CheckboxRow
@@ -577,6 +589,15 @@ function IncludeBox() {
                     </>
                   }
                 </div>
+                {state.productsPublished.type === "after" &&
+                state.stopOn === "never" ?
+                  <div className="inline-hint inline-hint-info mb-1">
+                    <span className="material-icons" aria-hidden="true">
+                      info
+                    </span>
+                    <span>{t("include.afterStopHint")}</span>
+                  </div>
+                : null}
               </Col>
             </Row>
           </Container>

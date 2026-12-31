@@ -36,6 +36,7 @@ export type MainProcessRendererEvent =
   | "webBrowserSettings"
   | "externalToolsModalOpen"
   | "externalToolDownloadProgress"
+  | "externalToolStatusesChanged"
   | "languageChanged";
 
 export type MainProcessMainEvent =
@@ -118,6 +119,7 @@ export type DownloaderInitInfo =
       downloaderConfig?: undefined;
       fileLoggerConfig?: undefined;
       prompt?: undefined;
+      outDir?: undefined;
     }
   | {
       hasError: false;
@@ -125,6 +127,7 @@ export type DownloaderInitInfo =
       downloaderConfig: object;
       fileLoggerConfig: FileLoggerConfig<FileLoggerType.Downloader>;
       prompt: boolean;
+      outDir: string;
     };
 
 export type DownloaderEndInfo =
@@ -201,6 +204,7 @@ export type MainProcessRendererEventListener<
   : E extends "externalToolsModalOpen" ? (statuses: ToolStatus[]) => void
   : E extends "externalToolDownloadProgress" ?
     (progress: ToolDownloadProgress) => void
+  : E extends "externalToolStatusesChanged" ? (statuses: ToolStatus[]) => void
   : E extends "languageChanged" ? (language: AppLanguage) => void
   : never;
 

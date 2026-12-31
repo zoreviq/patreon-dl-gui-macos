@@ -3,7 +3,7 @@ import CheckboxRow from "./components/CheckboxRow";
 import TextInputRow from "./components/TextInputRow";
 import BrowserObtainableInputRow from "./components/BrowserObtainableInputRow";
 import { useConfig } from "../contexts/ConfigProvider";
-import { Container, Card } from "react-bootstrap";
+import { Container, Card, Row, Col } from "react-bootstrap";
 import { useMemo } from "react";
 import _ from "lodash";
 import type { StopOnCondition } from "patreon-dl";
@@ -16,6 +16,8 @@ interface DownloadBoxState {
   cookie: UIConfig["downloader"]["cookie"];
   useStatusCache: boolean;
   stopOn: StopOnCondition;
+  postsPublishedType: UIConfig["include"]["posts.published"]["type"];
+  productsPublishedType: UIConfig["include"]["products.published"]["type"];
 }
 
 let oldState: DownloadBoxState | null = null;
@@ -26,7 +28,9 @@ function getDownloadBoxState(config: UIConfig): DownloadBoxState {
     outDir: config.output["out.dir"],
     cookie: config.downloader.cookie,
     useStatusCache: config.downloader["use.status.cache"],
-    stopOn: config.downloader["stop.on"]
+    stopOn: config.downloader["stop.on"],
+    postsPublishedType: config.include["posts.published"].type,
+    productsPublishedType: config.include["products.published"].type
   };
   if (oldState && _.isEqual(oldState, state)) {
     return oldState;
@@ -41,6 +45,23 @@ function DownloadBox() {
   const state = getDownloadBoxState(config);
 
   return useMemo(() => {
+    let stopConditionHint = "";
+    if (state.stopOn === "previouslyDownloaded" && !state.useStatusCache) {
+      stopConditionHint = t("download.stopPrevNoCacheHint");
+    } else if (state.stopOn === "publishDateOutOfRange") {
+      if (
+        state.postsPublishedType === "anytime" &&
+        state.productsPublishedType === "anytime"
+      ) {
+        stopConditionHint = t("download.stopDateNoRangeHint");
+      } else if (
+        state.postsPublishedType === "before" ||
+        state.productsPublishedType === "before"
+      ) {
+        stopConditionHint = t("download.stopDateBeforeHint");
+      }
+    }
+
     return (
       <Card className="bg-transparent border border-secondary">
         <Card.Header>{t("download.header")}</Card.Header>
@@ -88,6 +109,19 @@ function DownloadBox() {
               helpTooltip={t("download.stopConditionTooltip")}
               helpHasMoreInfo
             />
+            {stopConditionHint ?
+              <Row className="pb-1">
+                <Col xs={4} />
+                <Col>
+                  <div className="inline-hint inline-hint-warning">
+                    <span className="material-icons" aria-hidden="true">
+                      warning_amber
+                    </span>
+                    <span>{stopConditionHint}</span>
+                  </div>
+                </Col>
+              </Row>
+            : null}
           </Container>
         </Card.Body>
       </Card>

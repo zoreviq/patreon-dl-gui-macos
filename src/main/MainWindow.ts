@@ -74,6 +74,7 @@ export default class MainWindow extends BaseWindow {
     this.#editorPanelWidth =
       props?.editorPanelWidth ?? DEFAULT_MAIN_WINDOW_PROPS.editorPanelWidth;
 
+    this.setMinimumSize(960, 620);
     this.setSize(windowSize.width, windowSize.height);
     if (windowState === "maximized") {
       this.maximize();

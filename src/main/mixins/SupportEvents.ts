@@ -12,6 +12,7 @@ import {
   removeManagedTool
 } from "../util/ToolManager";
 import { getLanguage, saveLanguage } from "../../common/config/LanguageSettings";
+import { getUISettings } from "../config/UISettings";
 import { translate } from "../../common/i18n";
 import { openExternalURL } from "../../common/util/ExternalURL";
 import {
@@ -40,6 +41,7 @@ export function SupportEventSupportMixin<TBase extends MainProcessConstructor>(
 
         this.on("uiReady", () => {
           this.#emitYouTubeConnectionStatusEvent();
+          void this.#emitExternalToolStatuses();
         }),
 
         this.handle("saveCurrentConfigAsDefault", (editor) => {
@@ -270,17 +272,21 @@ export function SupportEventSupportMixin<TBase extends MainProcessConstructor>(
         }),
 
         this.handle("downloadExternalTool", async (name) => {
-          return downloadTool(name, (progress) => {
+          const status = await downloadTool(name, (progress) => {
             this.emitRendererEvent(
               this.win.modalView,
               "externalToolDownloadProgress",
               progress
             );
           });
+          void this.#emitExternalToolStatuses();
+          return status;
         }),
 
         this.handle("removeExternalTool", async (name) => {
-          return removeManagedTool(name);
+          const status = await removeManagedTool(name);
+          void this.#emitExternalToolStatuses();
+          return status;
         }),
 
         this.handle("openServerConsole", () => {
@@ -324,6 +330,64 @@ export function SupportEventSupportMixin<TBase extends MainProcessConstructor>(
           }
         }),
 
+        this.handle("openDirectory", async (dirPath) => {
+          const lang = getLanguage();
+          if (typeof dirPath !== "string" || !dirPath.trim()) {
+            dialog.showErrorBox(
+              translate(lang, "common.error"),
+              translate(lang, "dialog.outputDirNotFound", {
+                path: String(dirPath ?? "")
+              })
+            );
+            return;
+          }
+          const resolved = path.resolve(dirPath);
+          let stat: fs.Stats;
+          try {
+            stat = fs.lstatSync(resolved);
+          } catch {
+            dialog.showErrorBox(
+              translate(lang, "common.error"),
+              translate(lang, "dialog.outputDirNotFound", { path: resolved })
+            );
+            return;
+          }
+          const blockedMacBundleExts = [
+            ".app",
+            ".pkg",
+            ".mpkg",
+            ".workflow",
+            ".action",
+            ".prefpane"
+          ];
+          const ext = path.extname(resolved).toLowerCase();
+          if (
+            stat.isSymbolicLink() ||
+            !stat.isDirectory() ||
+            (process.platform === "darwin" &&
+              blockedMacBundleExts.includes(ext))
+          ) {
+            dialog.showErrorBox(
+              translate(lang, "common.error"),
+              translate(lang, "dialog.openOutputDirError", {
+                error: resolved
+              })
+            );
+            return;
+          }
+          const err = await shell.openPath(resolved);
+          if (err) {
+            dialog.showErrorBox(
+              translate(lang, "common.error"),
+              translate(lang, "dialog.openOutputDirError", { error: err })
+            );
+          }
+        }),
+
+        this.handle("getShowHelpIcons", () => {
+          return getUISettings().showHelpIcons;
+        }),
+
         this.handle("getLanguage", () => {
           return getLanguage();
         }),
@@ -336,6 +400,19 @@ export function SupportEventSupportMixin<TBase extends MainProcessConstructor>(
           return saved;
         })
       ];
+    }
+
+    async #emitExternalToolStatuses() {
+      try {
+        const statuses = await getToolStatuses();
+        this.emitRendererEvent(
+          this.win.editorView,
+          "externalToolStatusesChanged",
+          statuses
+        );
+      } catch (error: unknown) {
+        console.warn("Failed to refresh external tool statuses:", error);
+      }
     }
 
     #emitYouTubeConnectionStatusEvent() {

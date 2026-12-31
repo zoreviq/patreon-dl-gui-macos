@@ -1,16 +1,30 @@
 import { useEditor } from "../contexts/EditorContextProvider";
 import type { Editor } from "../../types/App";
-import { Button, Container, Nav, Navbar, NavDropdown } from "react-bootstrap";
+import { Button, Nav, Navbar, NavDropdown } from "react-bootstrap";
+import { Tooltip } from "react-tooltip";
+import "react-tooltip/dist/react-tooltip.css";
 import { useCommands } from "../contexts/CommandsProvider";
 import { useEffect, useMemo, useState } from "react";
 import type { RecentDocument } from "../../util/RecentDocuments";
+import type { ToolName, ToolStatus } from "../../util/ToolManager";
 import ToolbarButton from "../../../common/ui/components/ToolbarButton";
 import { useLanguage } from "../../../common/ui/contexts/LanguageProvider";
 import { formatEditorName } from "../../../common/i18n";
 
-const getEditorName = (language: Parameters<typeof formatEditorName>[0], editor: Editor) => {
+const getEditorName = (
+  language: Parameters<typeof formatEditorName>[0],
+  editor: Editor
+) => {
   return `${formatEditorName(language, editor.name, editor.filePath)}${editor.modified ? "*" : ""}`;
 };
+
+const TOOL_DISPLAY_NAMES: Record<ToolName, string> = {
+  ffmpeg: "FFmpeg",
+  "yt-dlp": "yt-dlp",
+  deno: "Deno"
+};
+
+const isMac = /mac/i.test(navigator.platform || navigator.userAgent);
 
 function EditorToolbar() {
   const { editors, activeEditor, setActiveEditor } = useEditor();
@@ -18,6 +32,7 @@ function EditorToolbar() {
   const [recentDocuments, setRecentDocuments] = useState<
     readonly RecentDocument[]
   >([]);
+  const [toolStatuses, setToolStatuses] = useState<ToolStatus[]>([]);
   const {
     createEditor,
     openFile,
@@ -25,17 +40,35 @@ function EditorToolbar() {
     saveAs,
     preview,
     startDownload,
+    manageExternalTools,
+    openServerConsole,
     closeActiveEditor
   } = useCommands();
 
   useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const statuses = await window.mainAPI.invoke("getExternalToolStatuses");
+        if (active) {
+          setToolStatuses(statuses);
+        }
+      } catch {
+        // Ignore initial fetch errors
+      }
+    })();
+
     const removeListenerCallbacks = [
       window.mainAPI.on("recentDocumentsInfo", (info) => {
         setRecentDocuments(info.entries);
+      }),
+      window.mainAPI.on("externalToolStatusesChanged", (statuses) => {
+        setToolStatuses(statuses);
       })
     ];
 
     return () => {
+      active = false;
       removeListenerCallbacks.forEach((cb) => cb());
     };
   }, []);
@@ -49,82 +82,154 @@ function EditorToolbar() {
     [recentDocuments, openFile]
   );
 
+  const missingTools = useMemo(
+    () => toolStatuses.filter((tool) => !tool.installed),
+    [toolStatuses]
+  );
+  const missingToolLabels = useMemo(
+    () => missingTools.map((tool) => TOOL_DISPLAY_NAMES[tool.name]).join(", "),
+    [missingTools]
+  );
+  const externalToolsTooltip =
+    missingTools.length > 0 ?
+      t("toolbar.externalToolsMissing", { tools: missingToolLabels })
+    : t("toolbar.externalTools");
+
   return (
     <Navbar bg="primary" sticky="top" style={{ height: "3rem" }}>
-      <Container className="justify-content-start gap-1">
-        {activeEditor ?
-          <NavDropdown
-            title={getEditorName(language, activeEditor)}
-            className="me-2"
-            menuVariant="dark"
-          >
-            {editors.map((editor) => (
-              <NavDropdown.Item
-                key={`editor-${editor.id}`}
-                href="#"
-                onClick={() => setActiveEditor(editor)}
-                className={`${editor.id === activeEditor.id ? "fw-bold text-info" : ""}`}
-              >
-                {getEditorName(language, editor)}
-              </NavDropdown.Item>
-            ))}
-          </NavDropdown>
-        : null}
-        <ToolbarButton icon="new_window" onClick={createEditor} tooltip={t("toolbar.new")} />
-        <ToolbarButton
-          icon="folder_open"
-          onClick={() => openFile()}
-          tooltip={t("toolbar.openFile")}
-          split={recentDocumentSplitItems}
-        />
-        <ToolbarButton
-          icon="save"
-          disabled={!activeEditor}
-          onClick={save}
-          tooltip={t("toolbar.save")}
-          split={[
-            { label: t("toolbar.save"), onClick: save },
-            { label: t("toolbar.saveAs"), onClick: saveAs },
-            { label: t("toolbar.preview"), onClick: preview }
-          ]}
-        />
-        <ToolbarButton
-          icon="play_arrow"
-          disabled={!activeEditor}
-          onClick={startDownload}
-          tooltip={t("toolbar.startDownload")}
-        />
-      </Container>
-      <Container className="justify-content-end gap-1">
-        <Nav.Item>
-          <Button
-            size="sm"
-            variant="outline-light"
-            title={t("common.toggleLanguageTooltip")}
-            onClick={() => setLanguage(language === "zh-CN" ? "en" : "zh-CN")}
-          >
-            {t("common.toggleLanguage")}
-          </Button>
-        </Nav.Item>
-        {activeEditor ?
+      <div className="d-flex align-items-center justify-content-between w-100 px-2 gap-1 flex-nowrap">
+        <div className="d-flex align-items-center gap-1 min-w-0 flex-nowrap">
+          {activeEditor ?
+            <NavDropdown
+              title={
+                <span
+                  className="d-inline-block text-truncate align-bottom"
+                  style={{ maxWidth: "105px" }}
+                >
+                  {getEditorName(language, activeEditor)}
+                </span>
+              }
+              className="me-1"
+              menuVariant="dark"
+            >
+              {editors.map((editor) => (
+                <NavDropdown.Item
+                  key={`editor-${editor.id}`}
+                  href="#"
+                  onClick={() => setActiveEditor(editor)}
+                  className={`${editor.id === activeEditor.id ? "fw-bold text-info" : ""}`}
+                >
+                  {getEditorName(language, editor)}
+                </NavDropdown.Item>
+              ))}
+            </NavDropdown>
+          : null}
+          <ToolbarButton
+            icon="new_window"
+            onClick={createEditor}
+            tooltip={t("toolbar.new")}
+            shortcut={isMac ? "⌘N" : "Ctrl+N"}
+            tooltipPlace="bottom-start"
+          />
+          <ToolbarButton
+            icon="folder_open"
+            onClick={() => openFile()}
+            tooltip={t("toolbar.openFile")}
+            shortcut={isMac ? "⌘O" : "Ctrl+O"}
+            split={recentDocumentSplitItems}
+          />
+          <ToolbarButton
+            icon="save"
+            disabled={!activeEditor}
+            onClick={save}
+            tooltip={t("toolbar.save")}
+            shortcut={isMac ? "⌘S" : "Ctrl+S"}
+            split={[
+              { label: t("toolbar.save"), onClick: save },
+              { label: t("toolbar.saveAs"), onClick: saveAs },
+              { label: t("toolbar.preview"), onClick: preview }
+            ]}
+          />
+          <ToolbarButton
+            icon="play_arrow"
+            variant="success"
+            disabled={!activeEditor}
+            onClick={startDownload}
+            tooltip={t("toolbar.startDownload")}
+            shortcut={isMac ? "⌘↵" : "F5"}
+          />
+          <div
+            className="vr mx-1 text-light opacity-25 align-self-center flex-shrink-0"
+            style={{ height: "1.4rem" }}
+            aria-hidden="true"
+          />
+          <ToolbarButton
+            icon="build"
+            onClick={manageExternalTools}
+            tooltip={externalToolsTooltip}
+            badgeDot={missingTools.length > 0}
+          />
+          <ToolbarButton
+            icon="dns"
+            onClick={openServerConsole}
+            tooltip={t("toolbar.serverConsole")}
+          />
+        </div>
+        <div className="d-flex align-items-center gap-1 flex-shrink-0 flex-nowrap">
           <Nav.Item>
             <Button
+              id="toolbar-tip-lang"
               size="sm"
-              className="ms-1"
-              title={t("common.close")}
-              aria-label={t("common.close")}
-              onClick={closeActiveEditor}
+              variant="outline-light"
+              aria-label={t("common.toggleLanguageTooltip")}
+              onClick={() => setLanguage(language === "zh-CN" ? "en" : "zh-CN")}
             >
-              <span
-                className="material-icons"
-                style={{ lineHeight: "inherit" }}
-              >
-                close
-              </span>
+              {t("common.toggleLanguage")}
             </Button>
+            <Tooltip
+              id="tt-toolbar-tip-lang"
+              anchorSelect="#toolbar-tip-lang"
+              place="bottom-end"
+              delayShow={150}
+              delayHide={0}
+              className="app-toolbar-tooltip"
+              style={{ zIndex: 9999 }}
+            >
+              <span>{t("common.toggleLanguageTooltip")}</span>
+            </Tooltip>
           </Nav.Item>
-        : null}
-      </Container>
+          {activeEditor ?
+            <Nav.Item>
+              <Button
+                id="toolbar-tip-close-tab"
+                size="sm"
+                className="d-flex align-items-center"
+                aria-label={t("toolbar.closeTab")}
+                onClick={closeActiveEditor}
+              >
+                <span
+                  className="material-icons"
+                  style={{ lineHeight: "inherit" }}
+                >
+                  close
+                </span>
+              </Button>
+              <Tooltip
+                id="tt-toolbar-tip-close-tab"
+                anchorSelect="#toolbar-tip-close-tab"
+                place="bottom-end"
+                delayShow={150}
+                delayHide={0}
+                className="app-toolbar-tooltip"
+                style={{ zIndex: 9999 }}
+              >
+                <span>{t("toolbar.closeTab")}</span>
+                <kbd className="app-tooltip-kbd">{isMac ? "⌘W" : "Ctrl+W"}</kbd>
+              </Tooltip>
+            </Nav.Item>
+          : null}
+        </div>
+      </div>
     </Navbar>
   );
 }

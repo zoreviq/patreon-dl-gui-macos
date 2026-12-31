@@ -8,12 +8,13 @@ import _ from "lodash";
 import { getErrorString } from "../../common/util/Misc";
 import { getLanguage } from "../../common/config/LanguageSettings";
 import { translate } from "../../common/i18n";
+import { detectTool } from "../util/ToolManager";
 
 export function DownloadEventSupportMixin<TBase extends MainProcessConstructor>(
   Base: TBase
 ) {
   return class DownloadEventSupportedProcess extends Base {
-    #showDenoMissingWarning = true;
+    #showMissingToolsWarning = true;
 
     protected registerMainEventListeners() {
       const callbacks = super.registerMainEventListeners();
@@ -23,15 +24,17 @@ export function DownloadEventSupportMixin<TBase extends MainProcessConstructor>(
         this.handle("startDownload", (editor: Editor) => {
           return new Promise<void>((resolve) => {
             (async () => {
-              this.on(
-                "downloaderModalClose",
-                () => {
-                  this.win.hideModalView();
-                  resolve();
-                },
-                { once: true }
-              );
-              this.win.showModalView();
+              const showModalAndWait = () => {
+                this.on(
+                  "downloaderModalClose",
+                  () => {
+                    this.win.hideModalView();
+                    resolve();
+                  },
+                  { once: true }
+                );
+                this.win.showModalView();
+              };
               try {
                 const {
                   targetURL,
@@ -65,6 +68,15 @@ export function DownloadEventSupportMixin<TBase extends MainProcessConstructor>(
                 };
                 const dlConfig = this.downloader.instance.getConfig();
 
+                const action = await this.#showMissingToolsWarningDialog(dlConfig);
+                if (action === "openTools") {
+                  this.downloader = null;
+                  resolve();
+                  this.execUICommand("manageExternalTools");
+                  return;
+                }
+
+                showModalAndWait();
                 this.emitRendererEvent(this.win.modalView, "downloaderInit", {
                   hasError: false,
                   downloaderConfig: ObjectHelper.clean(
@@ -76,10 +88,9 @@ export function DownloadEventSupportMixin<TBase extends MainProcessConstructor>(
                     }
                   ),
                   fileLoggerConfig: fileLogger.getConfig(),
-                  prompt
+                  prompt,
+                  outDir: dlConfig.outDir
                 });
-
-                await this.#showDenoMissingWarningDialog(dlConfig);
 
                 this.on(
                   "confirmStartDownload",
@@ -95,6 +106,7 @@ export function DownloadEventSupportMixin<TBase extends MainProcessConstructor>(
               } catch (error: unknown) {
                 const errMsg = getErrorString(error);
                 this.downloader = null;
+                showModalAndWait();
                 this.emitRendererEvent(this.win.modalView, "downloaderInit", {
                   hasError: true,
                   error: translate(getLanguage(), "downloader.errorPrefix", {
@@ -177,12 +189,16 @@ export function DownloadEventSupportMixin<TBase extends MainProcessConstructor>(
       return displayConfig;
     }
 
-    async #showDenoMissingWarningDialog(
+    async #showMissingToolsWarningDialog(
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       config: ReturnType<PatreonDownloader<any>["getConfig"]>
-    ) {
-      if (!this.#showDenoMissingWarning) {
-        return;
+    ): Promise<"continue" | "openTools"> {
+      if (!this.#showMissingToolsWarning) {
+        return "continue";
+      }
+      const missing: string[] = [];
+      if (!config.pathToFFmpeg && !detectTool("ffmpeg")) {
+        missing.push("FFmpeg");
       }
       const ytExternalDownloader =
         config.embedDownloaders &&
@@ -193,20 +209,34 @@ export function DownloadEventSupportMixin<TBase extends MainProcessConstructor>(
         !ytExternalDownloader &&
         !isDenoInstalled(config.pathToDeno || undefined).installed
       ) {
-        const lang = getLanguage();
-        const result = await dialog.showMessageBox(this.win, {
-          type: "warning",
-          buttons: [translate(lang, "dialog.gotIt")],
-          checkboxLabel: translate(lang, "dialog.dontShowAgainSession"),
-          defaultId: 0,
-          title: translate(lang, "common.warning"),
-          message: translate(lang, "dialog.denoNotFoundTitle"),
-          detail: translate(lang, "dialog.denoNotFoundDetail")
-        });
-        if (result.checkboxChecked) {
-          this.#showDenoMissingWarning = false;
-        }
+        missing.push("Deno");
       }
+      if (missing.length === 0) {
+        return "continue";
+      }
+      const toolsText = missing.join(", ");
+      const lang = getLanguage();
+      const result = await dialog.showMessageBox(this.win, {
+        type: "warning",
+        buttons: [
+          translate(lang, "dialog.continueAnyway"),
+          translate(lang, "dialog.openExternalTools")
+        ],
+        checkboxLabel: translate(lang, "dialog.dontShowAgainSession"),
+        cancelId: 0,
+        defaultId: 1,
+        title: translate(lang, "common.warning"),
+        message: translate(lang, "dialog.missingToolsTitle", {
+          tools: toolsText
+        }),
+        detail: translate(lang, "dialog.missingToolsDetail", {
+          tools: toolsText
+        })
+      });
+      if (result.checkboxChecked) {
+        this.#showMissingToolsWarning = false;
+      }
+      return result.response === 1 ? "openTools" : "continue";
     }
 
     async #startDownloader() {

@@ -11,6 +11,7 @@ import { encode } from "html-entities";
 import { useLanguage } from "../../../common/ui/contexts/LanguageProvider";
 
 const MAX_MESSAGES = 1000;
+const isMac = /mac/i.test(navigator.platform || navigator.userAgent);
 
 type DownloaderState =
   | {
@@ -44,6 +45,7 @@ function DownloaderModal() {
   tRef.current = t;
   const [state, setState] = useState<DownloaderState | null>(null);
   const [show, setShow] = useState(false);
+  const [outDir, setOutDir] = useState<string | null>(null);
   const contentsBufferRef = useRef("");
   const contentsFlushTimerRef = useRef<NodeJS.Timeout>(null);
   const contentsElRef = useRef<HTMLDivElement>(null);
@@ -172,8 +174,10 @@ function DownloaderModal() {
       window.mainAPI.on("downloaderInit", (info) => {
         contentsScrollParamsRef.current.autoScroll = false;
         if (info.hasError) {
+          setOutDir(null);
           updateContents("string", info.error);
         } else {
+          setOutDir(info.outDir);
           const { fileLoggerConfig, downloaderConfig } = info;
           let s = "";
           if (fileLoggerConfig.enabled) {
@@ -348,12 +352,28 @@ function DownloaderModal() {
         );
       case "end":
         return (
-          <Button variant="secondary" onClick={close} aria-label={t("common.close")}>
-            {t("common.close")}
-          </Button>
+          <>
+            {outDir ?
+              <Button
+                variant="outline-info"
+                onClick={() => window.mainAPI.invoke("openDirectory", outDir)}
+              >
+                {isMac ?
+                  t("downloader.openOutputDirMac")
+                : t("downloader.openOutputDir")}
+              </Button>
+            : null}
+            <Button
+              variant="secondary"
+              onClick={close}
+              aria-label={t("common.close")}
+            >
+              {t("common.close")}
+            </Button>
+          </>
         );
     }
-  }, [state, t]);
+  }, [state, t, outDir]);
 
   const onContentsScroll = useCallback(() => {
     const bodyEl = contentsElRef.current;

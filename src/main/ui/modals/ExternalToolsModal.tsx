@@ -9,7 +9,15 @@ function ExternalToolsModal() {
   const [statuses, setStatuses] = useState<ToolStatus[] | null>(null);
   const [show, setShow] = useState(false);
   const [busyTool, setBusyTool] = useState<ToolName | null>(null);
+  const [installingAll, setInstallingAll] = useState(false);
+  const [batchInfo, setBatchInfo] = useState<{
+    current: number;
+    total: number;
+    name: ToolName;
+  } | null>(null);
   const [progress, setProgress] = useState<ToolDownloadProgress | null>(null);
+
+  const isBusyAny = !!busyTool || installingAll;
 
   useEffect(() => {
     const removeListenerCallbacks = [
@@ -17,6 +25,8 @@ function ExternalToolsModal() {
         setStatuses(initialStatuses);
         setProgress(null);
         setBusyTool(null);
+        setInstallingAll(false);
+        setBatchInfo(null);
         setShow(true);
       }),
       window.mainAPI.on("externalToolDownloadProgress", (info) => {
@@ -30,11 +40,11 @@ function ExternalToolsModal() {
   }, []);
 
   const hide = useCallback(() => {
-    if (busyTool) {
+    if (isBusyAny) {
       return;
     }
     setShow(false);
-  }, [busyTool]);
+  }, [isBusyAny]);
 
   const end = useCallback(() => {
     window.mainAPI.emitMainEvent("externalToolsModalClose");
@@ -86,9 +96,66 @@ function ExternalToolsModal() {
     }
   }, [t]);
 
+  const handleInstallAll = useCallback(async () => {
+    if (!statuses) {
+      return;
+    }
+    const missing = statuses.filter((tool) => !tool.installed);
+    if (missing.length === 0) {
+      return;
+    }
+    setInstallingAll(true);
+    let succeeded = 0;
+    let failed = 0;
+    try {
+      for (let i = 0; i < missing.length; i++) {
+        const name = missing[i].name;
+        setBusyTool(name);
+        setBatchInfo({ current: i + 1, total: missing.length, name });
+        setProgress({
+          name,
+          stage: "downloading",
+          percent: 0,
+          message: t("tools.startingDownload", { name })
+        });
+        try {
+          const updated = await window.mainAPI.invoke(
+            "downloadExternalTool",
+            name
+          );
+          setStatuses((prev) =>
+            prev ?
+              prev.map((item) => (item.name === name ? updated : item))
+            : [updated]
+          );
+          succeeded++;
+        } catch (error) {
+          failed++;
+          const message =
+            error instanceof Error ? error.message : String(error);
+          showToast("error", t("tools.installFailed", { name, message }));
+        }
+      }
+      if (failed === 0) {
+        showToast("success", t("tools.installAllSuccess"));
+      } else {
+        showToast(
+          "warning",
+          t("tools.installAllPartial", { succeeded, failed })
+        );
+      }
+    } finally {
+      setBusyTool(null);
+      setBatchInfo(null);
+      setInstallingAll(false);
+    }
+  }, [statuses, t]);
+
   if (!statuses) {
     return null;
   }
+
+  const missingTools = statuses.filter((tool) => !tool.installed);
 
   const toolDescriptions: Record<ToolName, { title: string; description: string }> = {
     ffmpeg: {
@@ -114,7 +181,7 @@ function ExternalToolsModal() {
       size="lg"
       centered
     >
-      <Modal.Header closeButton={!busyTool}>
+      <Modal.Header closeButton={!isBusyAny}>
         <Modal.Title>{t("tools.title")}</Modal.Title>
       </Modal.Header>
       <Modal.Body className="bg-dark">
@@ -157,7 +224,7 @@ function ExternalToolsModal() {
                     {!tool.installed || tool.source === "managed" ? (
                       <Button
                         size="sm"
-                        disabled={!!busyTool}
+                        disabled={isBusyAny}
                         onClick={() => handleDownload(tool.name)}
                       >
                         {isBusy ? (
@@ -176,7 +243,7 @@ function ExternalToolsModal() {
                       <Button
                         size="sm"
                         variant="outline-danger"
-                        disabled={!!busyTool}
+                        disabled={isBusyAny}
                         onClick={() => handleRemove(tool.name)}
                       >
                         {t("tools.remove")}
@@ -201,13 +268,41 @@ function ExternalToolsModal() {
           })}
         </ListGroup>
       </Modal.Body>
-      <Modal.Footer>
-        <Button variant="outline-secondary" disabled={!!busyTool} onClick={refresh}>
-          {t("tools.recheck")}
-        </Button>
-        <Button variant="secondary" disabled={!!busyTool} onClick={hide}>
-          {t("common.close")}
-        </Button>
+      <Modal.Footer className="justify-content-between">
+        <div>
+          {missingTools.length > 0 || installingAll ? (
+            <Button
+              variant="primary"
+              disabled={isBusyAny}
+              onClick={handleInstallAll}
+            >
+              {installingAll && batchInfo ? (
+                <>
+                  <Spinner size="sm" className="me-2" />
+                  {t("tools.installingAllProgress", {
+                    current: batchInfo.current,
+                    total: batchInfo.total,
+                    name: batchInfo.name
+                  })}
+                </>
+              ) : (
+                t("tools.installAllMissing", { count: missingTools.length })
+              )}
+            </Button>
+          ) : null}
+        </div>
+        <div className="d-flex gap-2">
+          <Button
+            variant="outline-secondary"
+            disabled={isBusyAny}
+            onClick={refresh}
+          >
+            {t("tools.recheck")}
+          </Button>
+          <Button variant="secondary" disabled={isBusyAny} onClick={hide}>
+            {t("common.close")}
+          </Button>
+        </div>
       </Modal.Footer>
     </Modal>
   );

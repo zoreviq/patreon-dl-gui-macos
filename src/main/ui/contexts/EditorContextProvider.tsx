@@ -42,7 +42,7 @@ const EditorContextProvider = ({ children }: { children: React.ReactNode }) => {
   const [youtubeConnectionStatus, setYouTubeConnectionStatus] =
     useState<YouTubeConnectionStatus | null>(null);
   const [actionPending, setActionPending] = useState(false);
-  const [showHelpIcons, setShowHelpIcons] = useState(false);
+  const [showHelpIcons, setShowHelpIcons] = useState(true);
   const [, setRefreshToken] = useState(new Date().getMilliseconds());
 
   const sendModifiedEditorsChangeEvent = useCallback(
@@ -80,6 +80,23 @@ const EditorContextProvider = ({ children }: { children: React.ReactNode }) => {
     },
     [editors, setActiveEditor]
   );
+
+  useEffect(() => {
+    let active = true;
+    window.mainAPI
+      .invoke("getShowHelpIcons")
+      .then((value) => {
+        if (active) {
+          setShowHelpIcons(value);
+        }
+      })
+      .catch(() => {
+        // Keep default value if IPC fails
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     const removeListenerCallbacks = [

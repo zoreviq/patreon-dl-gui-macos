@@ -52,6 +52,7 @@ function WebBrowserToolbar() {
           iconClassName="fs-6"
           className="nav ms-2"
           tooltip={t("browser.back")}
+          useNativeTooltip
           onClick={goBack}
         />
         <ToolbarButton
@@ -60,6 +61,7 @@ function WebBrowserToolbar() {
           iconClassName="fs-6"
           className="nav"
           tooltip={t("browser.forward")}
+          useNativeTooltip
           onClick={goForward}
         />
         <ToolbarButton
@@ -67,6 +69,7 @@ function WebBrowserToolbar() {
           iconClassName="fs-5"
           className="nav"
           tooltip={t("browser.reload")}
+          useNativeTooltip
           onClick={reload}
         />
         <ToolbarButton
@@ -74,6 +77,7 @@ function WebBrowserToolbar() {
           iconClassName="fs-5"
           className="nav"
           tooltip={t("browser.home")}
+          useNativeTooltip
           onClick={gotoHome}
         />
         <InputGroup className="flex-fill">
@@ -103,6 +107,7 @@ function WebBrowserToolbar() {
           iconClassName="fs-5"
           className="nav ms-1"
           tooltip={t("browser.settings")}
+          useNativeTooltip
           onClick={editSettings}
         />
       </Stack>

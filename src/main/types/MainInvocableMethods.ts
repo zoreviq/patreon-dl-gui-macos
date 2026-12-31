@@ -42,6 +42,8 @@ export type MainProcessInvocableMethod =
   | "removeExternalTool"
   | "openServerConsole"
   | "openThirdPartyLicenses"
+  | "openDirectory"
+  | "getShowHelpIcons"
   | "getLanguage"
   | "setLanguage";
 
@@ -86,6 +88,8 @@ export type MainProcessInvocableMethodHandler<
   : M extends "removeExternalTool" ? (name: ToolName) => Promise<ToolStatus>
   : M extends "openServerConsole" ? () => void
   : M extends "openThirdPartyLicenses" ? () => Promise<void>
+  : M extends "openDirectory" ? (dirPath: string) => Promise<void>
+  : M extends "getShowHelpIcons" ? () => boolean
   : M extends "getLanguage" ? () => AppLanguage
   : M extends "setLanguage" ? (language: AppLanguage) => AppLanguage
   : never;

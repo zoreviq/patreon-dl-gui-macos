@@ -2,6 +2,7 @@ import { app, Menu } from "electron";
 import type { MainProcessConstructor } from "../MainProcess";
 import RecentDocuments from "../util/RecentDocuments";
 import { getLanguage, saveLanguage } from "../../common/config/LanguageSettings";
+import { getUISettings, saveUISettings } from "../config/UISettings";
 import { translate } from "../../common/i18n";
 
 export interface AppMenuOptions {
@@ -114,6 +115,17 @@ export function AppMenuSupportMixin<TBase extends MainProcessConstructor>(
               click: () => this.execUICommand("saveAs")
             },
             {
+              label: t("menu.closeTab"),
+              accelerator: "CommandOrControl+W",
+              click: () => {
+                if (this.activeEditor) {
+                  this.execUICommand("closeActiveEditor");
+                } else {
+                  this.end();
+                }
+              }
+            },
+            {
               type: "separator"
             },
             {
@@ -166,7 +178,7 @@ export function AppMenuSupportMixin<TBase extends MainProcessConstructor>(
           submenu: [
             {
               label: t("menu.startDownload"),
-              accelerator: "F5",
+              accelerator: isMac ? "Command+Return" : "F5",
               enabled: options?.enabled?.startDownload ?? true,
               click: () => this.execUICommand("startDownload")
             },
@@ -210,7 +222,11 @@ export function AppMenuSupportMixin<TBase extends MainProcessConstructor>(
                 { role: "minimize", label: t("menu.minimize") },
                 { role: "zoom", label: t("menu.zoom") },
                 { type: "separator" },
-                { role: "close", label: t("menu.closeWindow") }
+                {
+                  label: t("menu.closeWindow"),
+                  accelerator: "Command+Shift+W",
+                  click: () => this.end()
+                }
               ] as Electron.MenuItemConstructorOptions[]
             }
           ]
@@ -221,8 +237,9 @@ export function AppMenuSupportMixin<TBase extends MainProcessConstructor>(
             {
               type: "checkbox",
               label: t("menu.showHelpIcons"),
-              checked: false,
+              checked: getUISettings().showHelpIcons,
               click: (e) => {
+                saveUISettings({ showHelpIcons: e.checked });
                 this.execUICommand("showHelpIcons", e.checked);
               }
             },

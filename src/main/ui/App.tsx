@@ -13,6 +13,21 @@ import WebBrowserToolbar from "./editor/WebBrowserToolbar";
 import CustomScrollbars from "../../common/ui/components/CustomScrollbars";
 import { ToastContainer } from "react-toastify";
 
+const MIN_EDITOR_WIDTH = 520;
+const MIN_BROWSER_WIDTH = 420;
+const DIVIDER_WIDTH = 6;
+
+function clampEditorWidth(width: number): number {
+  if (window.innerWidth <= 0) {
+    return Math.max(width, MIN_EDITOR_WIDTH);
+  }
+  const maxWidth = Math.max(
+    MIN_EDITOR_WIDTH,
+    window.innerWidth - MIN_BROWSER_WIDTH - DIVIDER_WIDTH
+  );
+  return Math.min(Math.max(width, MIN_EDITOR_WIDTH), maxWidth);
+}
+
 function App() {
   const [uiReady, setUIReady] = useState(false);
   const [editorPanelWidth, setEditorPanelWidth] = useState<number | null>(null);
@@ -23,7 +38,7 @@ function App() {
   useEffect(() => {
     (async () => {
       const width = await window.mainAPI.invoke("getEditorPanelWidth");
-      setEditorPanelWidth(width);
+      setEditorPanelWidth(clampEditorWidth(width));
       setUIReady(true);
     })();
   }, []);
@@ -52,42 +67,61 @@ function App() {
   }, []);
 
   useEffect(() => {
-    let resetDrag: (() => void) | null = null;
-    if (dividerRef.current) {
-      dividerRef.current.addEventListener("mousedown", (e) => {
-        if (editorPanelRef.current) {
-          const dragStartPosition = {
-            x: e.pageX,
-            y: e.pageY,
-            editorPanelWidth: editorPanelRef.current.clientWidth
-          };
-          const mouseMoveListener = (e: MouseEvent) => {
-            const deltaX = e.pageX - dragStartPosition.x;
-            const newEditorViewWidth =
-              dragStartPosition.editorPanelWidth + deltaX;
-            setEditorPanelWidth(newEditorViewWidth);
-          };
-          const _resetDrag = (resetDrag = () => {
-            document.removeEventListener("mousemove", mouseMoveListener);
-            document.removeEventListener("mouseup", mouseUpListener);
-            document.body.style.userSelect = "inherit";
-          });
-          const mouseUpListener = () => {
-            _resetDrag();
-            resetDrag = null;
-          };
-          document.addEventListener("mouseup", mouseUpListener);
-          document.addEventListener("mousemove", mouseMoveListener);
-          document.body.style.userSelect = "none";
-        }
-      });
+    const dividerEl = dividerRef.current;
+    if (!dividerEl) {
+      return;
     }
+    let resetDrag: (() => void) | null = null;
+    const onMouseDown = (e: MouseEvent) => {
+      if (editorPanelRef.current) {
+        const dragStartPosition = {
+          x: e.pageX,
+          y: e.pageY,
+          editorPanelWidth: editorPanelRef.current.clientWidth
+        };
+        const mouseMoveListener = (moveEvent: MouseEvent) => {
+          const deltaX = moveEvent.pageX - dragStartPosition.x;
+          const newEditorViewWidth =
+            dragStartPosition.editorPanelWidth + deltaX;
+          setEditorPanelWidth(clampEditorWidth(newEditorViewWidth));
+        };
+        const _resetDrag = (resetDrag = () => {
+          document.removeEventListener("mousemove", mouseMoveListener);
+          document.removeEventListener("mouseup", mouseUpListener);
+          document.body.style.userSelect = "inherit";
+        });
+        const mouseUpListener = () => {
+          _resetDrag();
+          resetDrag = null;
+        };
+        document.addEventListener("mouseup", mouseUpListener);
+        document.addEventListener("mousemove", mouseMoveListener);
+        document.body.style.userSelect = "none";
+      }
+    };
+    dividerEl.addEventListener("mousedown", onMouseDown);
     return () => {
+      dividerEl.removeEventListener("mousedown", onMouseDown);
       if (resetDrag) {
         resetDrag();
       }
     };
   }, [uiReady]);
+
+  useEffect(() => {
+    const onResize = () => {
+      if (window.innerWidth <= 0) {
+        return;
+      }
+      setEditorPanelWidth((prev) =>
+        prev === null ? prev : clampEditorWidth(prev)
+      );
+    };
+    window.addEventListener("resize", onResize);
+    return () => {
+      window.removeEventListener("resize", onResize);
+    };
+  }, []);
 
   useEffect(() => {
     if (webBrowserViewRef.current) {

@@ -16,7 +16,7 @@ export const DEFAULT_MAIN_WINDOW_PROPS: MainWindowProps &
   size: { width: 1366, height: 768 },
   state: "normal",
   devTools: false,
-  editorPanelWidth: 540,
+  editorPanelWidth: 560,
   webBrowserViewInitialURL: PATREON_URL,
   webBrowserViewUserAgent: ""
 };
