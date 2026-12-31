@@ -536,6 +536,10 @@ export default class PatreonPageAnalyzer {
           return segment;
         }
       });
+    // Strip Patreon locale prefix (e.g. "/zh-CN", "/en-US") if present.
+    if (segments[0] && /^[a-z]{2}-[a-z]{2}$/i.test(segments[0])) {
+      segments.shift();
+    }
     // "/cw" and "/c" prefixes do not affect what the rest of the path refers to.
     if (segments[0] === "cw" || segments[0] === "c") {
       segments.shift();

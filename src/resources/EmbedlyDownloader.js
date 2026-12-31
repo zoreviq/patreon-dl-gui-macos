@@ -155,19 +155,25 @@ class EmbedlyDownloader {
   }
 
   async start() {
-    const args = parseArgs(process.argv.slice(2));
+    const args = parseArgs(process.argv.slice(2), {
+      string: ["o", "embed-html", "embed-url", "video-password", "yt-dlp"]
+    });
     const {
       o: _o,
       "embed-html": _embedHTML,
       "embed-url": _embedURL,
-      "video-password": videoPassword,
+      "video-password": _videoPassword,
       "yt-dlp": _ytdlpPath
     } = args;
-    const o = _o?.trim() ? path.resolve(_o.trim()) : null;
-    const embedHTML = _embedHTML?.trim();
-    const embedURL = _embedURL?.trim();
+    const o = typeof _o === "string" && _o.trim() ? path.resolve(_o.trim()) : null;
+    const embedHTML = typeof _embedHTML === "string" ? _embedHTML.trim() : null;
+    const embedURL = typeof _embedURL === "string" ? _embedURL.trim() : null;
+    const videoPassword =
+      typeof _videoPassword === "string" ? _videoPassword : null;
     const ytdlpPath =
-      _ytdlpPath?.trim() ? path.resolve(_ytdlpPath.trim()) : null;
+      typeof _ytdlpPath === "string" && _ytdlpPath.trim() ?
+        path.resolve(_ytdlpPath.trim())
+      : null;
     const ytdlpArgs = args["_"];
 
     if (!o) {

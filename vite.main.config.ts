@@ -13,6 +13,22 @@ export default defineConfig((env) => {
   const forgeEnv = env as ConfigEnv<"build">;
   return {
     plugins: [
+      {
+        name: "fallback-optional-lregexp",
+        enforce: "pre",
+        resolveId(id) {
+          if (id === "@ericcornelissen/lregexp") {
+            return "\0virtual:lregexp";
+          }
+          return null;
+        },
+        load(id) {
+          if (id === "\0virtual:lregexp") {
+            return "export default globalThis.RegExp;";
+          }
+          return null;
+        }
+      },
       viteStaticCopy({
         targets: [
           {
