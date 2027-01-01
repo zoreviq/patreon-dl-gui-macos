@@ -44,6 +44,8 @@ export type MainProcessInvocableMethod =
   | "openThirdPartyLicenses"
   | "openDirectory"
   | "getShowHelpIcons"
+  | "getWarnOnMissingTools"
+  | "setWarnOnMissingTools"
   | "getLanguage"
   | "setLanguage";
 
@@ -90,6 +92,8 @@ export type MainProcessInvocableMethodHandler<
   : M extends "openThirdPartyLicenses" ? () => Promise<void>
   : M extends "openDirectory" ? (dirPath: string) => Promise<void>
   : M extends "getShowHelpIcons" ? () => boolean
+  : M extends "getWarnOnMissingTools" ? () => boolean
+  : M extends "setWarnOnMissingTools" ? (warn: boolean) => boolean
   : M extends "getLanguage" ? () => AppLanguage
   : M extends "setLanguage" ? (language: AppLanguage) => AppLanguage
   : never;

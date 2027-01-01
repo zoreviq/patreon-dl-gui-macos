@@ -1,5 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
-import { Badge, Button, ListGroup, Modal, ProgressBar, Spinner } from "react-bootstrap";
+import {
+  Badge,
+  Button,
+  Form,
+  ListGroup,
+  Modal,
+  ProgressBar,
+  Spinner
+} from "react-bootstrap";
 import type { ToolDownloadProgress, ToolName, ToolStatus } from "../../util/ToolManager";
 import { showToast } from "../helpers/Toast";
 import { useLanguage } from "../../../common/ui/contexts/LanguageProvider";
@@ -7,6 +15,7 @@ import { useLanguage } from "../../../common/ui/contexts/LanguageProvider";
 function ExternalToolsModal() {
   const { t } = useLanguage();
   const [statuses, setStatuses] = useState<ToolStatus[] | null>(null);
+  const [warnOnMissingTools, setWarnOnMissingTools] = useState(true);
   const [show, setShow] = useState(false);
   const [busyTool, setBusyTool] = useState<ToolName | null>(null);
   const [installingAll, setInstallingAll] = useState(false);
@@ -28,9 +37,18 @@ function ExternalToolsModal() {
         setInstallingAll(false);
         setBatchInfo(null);
         setShow(true);
+        void window.mainAPI
+          .invoke("getWarnOnMissingTools")
+          .then((warn) => setWarnOnMissingTools(warn))
+          .catch(() => {
+            // Ignore initial fetch errors
+          });
       }),
       window.mainAPI.on("externalToolDownloadProgress", (info) => {
         setProgress(info);
+      }),
+      window.mainAPI.on("warnOnMissingToolsChanged", (warn) => {
+        setWarnOnMissingTools(warn);
       })
     ];
 
@@ -151,6 +169,11 @@ function ExternalToolsModal() {
     }
   }, [statuses, t]);
 
+  const handleToggleWarnOnMissingTools = useCallback(async (checked: boolean) => {
+    const saved = await window.mainAPI.invoke("setWarnOnMissingTools", checked);
+    setWarnOnMissingTools(saved);
+  }, []);
+
   if (!statuses) {
     return null;
   }
@@ -267,6 +290,15 @@ function ExternalToolsModal() {
             );
           })}
         </ListGroup>
+        <div className="mt-3 pt-3 border-top border-secondary">
+          <Form.Check
+            type="switch"
+            id="external-tools-warn-switch"
+            label={t("tools.warnOnMissingTools")}
+            checked={warnOnMissingTools}
+            onChange={(e) => handleToggleWarnOnMissingTools(e.target.checked)}
+          />
+        </div>
       </Modal.Body>
       <Modal.Footer className="justify-content-between">
         <div>

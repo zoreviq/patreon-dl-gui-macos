@@ -37,6 +37,7 @@ export type MainProcessRendererEvent =
   | "externalToolsModalOpen"
   | "externalToolDownloadProgress"
   | "externalToolStatusesChanged"
+  | "warnOnMissingToolsChanged"
   | "languageChanged";
 
 export type MainProcessMainEvent =
@@ -205,6 +206,7 @@ export type MainProcessRendererEventListener<
   : E extends "externalToolDownloadProgress" ?
     (progress: ToolDownloadProgress) => void
   : E extends "externalToolStatusesChanged" ? (statuses: ToolStatus[]) => void
+  : E extends "warnOnMissingToolsChanged" ? (warn: boolean) => void
   : E extends "languageChanged" ? (language: AppLanguage) => void
   : never;
 

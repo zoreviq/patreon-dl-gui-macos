@@ -192,6 +192,24 @@ export function AppMenuSupportMixin<TBase extends MainProcessConstructor>(
               click: () => this.execUICommand("manageExternalTools")
             },
             {
+              type: "checkbox",
+              label: t("menu.warnOnMissingTools"),
+              checked: getUISettings().warnOnMissingTools,
+              click: (e) => {
+                const saved = saveUISettings({ warnOnMissingTools: e.checked });
+                this.emitRendererEvent(
+                  this.win.editorView,
+                  "warnOnMissingToolsChanged",
+                  saved.warnOnMissingTools
+                );
+                this.emitRendererEvent(
+                  this.win.modalView,
+                  "warnOnMissingToolsChanged",
+                  saved.warnOnMissingTools
+                );
+              }
+            },
+            {
               label: t("menu.openServerConsole"),
               click: () => this.execUICommand("openServerConsole")
             }

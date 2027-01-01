@@ -9,6 +9,7 @@ import { getErrorString } from "../../common/util/Misc";
 import { getLanguage } from "../../common/config/LanguageSettings";
 import { translate } from "../../common/i18n";
 import { detectTool } from "../util/ToolManager";
+import { getUISettings } from "../config/UISettings";
 
 export function DownloadEventSupportMixin<TBase extends MainProcessConstructor>(
   Base: TBase
@@ -206,7 +207,7 @@ export function DownloadEventSupportMixin<TBase extends MainProcessConstructor>(
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       config: ReturnType<PatreonDownloader<any>["getConfig"]>
     ): Promise<"continue" | "openTools"> {
-      if (!this.#showMissingToolsWarning) {
+      if (!getUISettings().warnOnMissingTools || !this.#showMissingToolsWarning) {
         return "continue";
       }
       const missing: string[] = [];

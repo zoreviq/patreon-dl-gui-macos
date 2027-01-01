@@ -12,7 +12,7 @@ import {
   removeManagedTool
 } from "../util/ToolManager";
 import { getLanguage, saveLanguage } from "../../common/config/LanguageSettings";
-import { getUISettings } from "../config/UISettings";
+import { getUISettings, saveUISettings } from "../config/UISettings";
 import { translate } from "../../common/i18n";
 import { openExternalURL } from "../../common/util/ExternalURL";
 import {
@@ -419,6 +419,26 @@ export function SupportEventSupportMixin<TBase extends MainProcessConstructor>(
 
         this.handle("getShowHelpIcons", () => {
           return getUISettings().showHelpIcons;
+        }),
+
+        this.handle("getWarnOnMissingTools", () => {
+          return getUISettings().warnOnMissingTools;
+        }),
+
+        this.handle("setWarnOnMissingTools", (warn) => {
+          const saved = saveUISettings({ warnOnMissingTools: Boolean(warn) });
+          this.setAppMenu();
+          this.emitRendererEvent(
+            this.win.editorView,
+            "warnOnMissingToolsChanged",
+            saved.warnOnMissingTools
+          );
+          this.emitRendererEvent(
+            this.win.modalView,
+            "warnOnMissingToolsChanged",
+            saved.warnOnMissingTools
+          );
+          return saved.warnOnMissingTools;
         }),
 
         this.handle("getLanguage", () => {

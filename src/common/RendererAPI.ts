@@ -40,6 +40,7 @@ export const MAIN_PROCESS_RENDERER_API_ALLOWLIST: RendererAPIAllowlist<"main"> =
     "externalToolsModalOpen",
     "externalToolDownloadProgress",
     "externalToolStatusesChanged",
+    "warnOnMissingToolsChanged",
     "languageChanged"
   ],
   mainEvents: [
@@ -95,6 +96,8 @@ export const MAIN_PROCESS_RENDERER_API_ALLOWLIST: RendererAPIAllowlist<"main"> =
     "openThirdPartyLicenses",
     "openDirectory",
     "getShowHelpIcons",
+    "getWarnOnMissingTools",
+    "setWarnOnMissingTools",
     "getLanguage",
     "setLanguage"
   ]
@@ -151,7 +154,7 @@ export default class RendererAPI<T extends ProcessType> {
       ...args: Parameters<ProcessRendererEventListener<T, E>>
     ) => {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      listener(...(args as [any]));
+      (listener as any)(...args);
     };
     const once = options?.once ?? false;
     if (once) {

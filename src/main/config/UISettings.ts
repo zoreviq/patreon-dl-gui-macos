@@ -5,12 +5,14 @@ import { getErrorString } from "../../common/util/Misc";
 
 export interface UISettings {
   showHelpIcons: boolean;
+  warnOnMissingTools: boolean;
 }
 
 const UI_SETTINGS_FILE = path.join(APP_DATA_PATH, "UISettings.json");
 
 const DEFAULT_UI_SETTINGS: UISettings = {
-  showHelpIcons: true
+  showHelpIcons: true,
+  warnOnMissingTools: true
 };
 
 export function getUISettings(): UISettings {
@@ -21,7 +23,11 @@ export function getUISettings(): UISettings {
         showHelpIcons:
           typeof json?.showHelpIcons === "boolean" ?
             json.showHelpIcons
-          : DEFAULT_UI_SETTINGS.showHelpIcons
+          : DEFAULT_UI_SETTINGS.showHelpIcons,
+        warnOnMissingTools:
+          typeof json?.warnOnMissingTools === "boolean" ?
+            json.warnOnMissingTools
+          : DEFAULT_UI_SETTINGS.warnOnMissingTools
       };
     }
   } catch (error: unknown) {

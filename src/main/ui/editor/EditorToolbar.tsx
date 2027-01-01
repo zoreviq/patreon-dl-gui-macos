@@ -33,6 +33,7 @@ function EditorToolbar() {
     readonly RecentDocument[]
   >([]);
   const [toolStatuses, setToolStatuses] = useState<ToolStatus[]>([]);
+  const [warnOnMissingTools, setWarnOnMissingTools] = useState(true);
   const {
     createEditor,
     openFile,
@@ -49,9 +50,13 @@ function EditorToolbar() {
     let active = true;
     (async () => {
       try {
-        const statuses = await window.mainAPI.invoke("getExternalToolStatuses");
+        const [statuses, warn] = await Promise.all([
+          window.mainAPI.invoke("getExternalToolStatuses"),
+          window.mainAPI.invoke("getWarnOnMissingTools")
+        ]);
         if (active) {
           setToolStatuses(statuses);
+          setWarnOnMissingTools(warn);
         }
       } catch {
         // Ignore initial fetch errors
@@ -64,6 +69,9 @@ function EditorToolbar() {
       }),
       window.mainAPI.on("externalToolStatusesChanged", (statuses) => {
         setToolStatuses(statuses);
+      }),
+      window.mainAPI.on("warnOnMissingToolsChanged", (warn) => {
+        setWarnOnMissingTools(warn);
       })
     ];
 
@@ -90,8 +98,10 @@ function EditorToolbar() {
     () => missingTools.map((tool) => TOOL_DISPLAY_NAMES[tool.name]).join(", "),
     [missingTools]
   );
+  const showMissingToolsIndicator =
+    warnOnMissingTools && missingTools.length > 0;
   const externalToolsTooltip =
-    missingTools.length > 0 ?
+    showMissingToolsIndicator ?
       t("toolbar.externalToolsMissing", { tools: missingToolLabels })
     : t("toolbar.externalTools");
 
@@ -167,7 +177,7 @@ function EditorToolbar() {
             icon="build"
             onClick={manageExternalTools}
             tooltip={externalToolsTooltip}
-            badgeDot={missingTools.length > 0}
+            badgeDot={showMissingToolsIndicator}
           />
           <ToolbarButton
             icon="dns"
